@@ -14,14 +14,11 @@ const agencySchema = new mongoose.Schema(
             type: String,
             required: [true, 'Agency type is required'],
             enum: [
-                'UNHCR',
-                'NGO',
-                'Government',
-                'Hospital',
-                'EducationCenter',
-                'LegalAid',
-                'HousingSupport',
-                'Other'
+                'International NGO (INGO)',
+                'National NGO (NNGO)',
+                'UN Agency',
+                'Government Agency',
+                'Private Service Provider'
             ]
         },
 

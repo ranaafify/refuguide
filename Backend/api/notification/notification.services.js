@@ -3,44 +3,44 @@ const Notification = require('./notification.model');
 // Get all notifications
 const getAllNotifications = async () => {
     return await Notification.find()
-        .populate('userprofile_id', 'first_name last_name email')
+        .populate('user_id', 'email RoleType')
         .sort({ createdAt: -1 });
 };
 
 // Get notification by ID
 const getNotificationById = async (id) => {
     return await Notification.findById(id)
-        .populate('userprofile_id', 'first_name last_name email');
+        .populate('user_id', 'email RoleType');
 };
 
 // Get notifications by userprofile
 const getNotificationsByUserProfile = async (userprofileId) => {
-    return await Notification.find({ userprofile_id: userprofileId })
-        .populate('userprofile_id', 'first_name last_name email')
+    return await Notification.find({ user_id: userprofileId })
+        .populate('user_id', 'email RoleType')
         .sort({ createdAt: -1 });
 };
 
 // Get notifications by status
 const getNotificationsByStatus = async (status) => {
     return await Notification.find({ notification_status: status })
-        .populate('userprofile_id', 'first_name last_name email')
+        .populate('user_id', 'email RoleType')
         .sort({ createdAt: -1 });
 };
 
 // Get unread notifications by userprofile
 const getUnreadByUserProfile = async (userprofileId) => {
     return await Notification.find({
-        userprofile_id: userprofileId,
+        user_id: userprofileId,
         notification_status: 'Unread'
     })
-        .populate('userprofile_id', 'first_name last_name email')
+        .populate('user_id', 'email RoleType')
         .sort({ createdAt: -1 });
 };
 
 // Count unread notifications
 const countUnreadByUserProfile = async (userprofileId) => {
     return await Notification.countDocuments({
-        userprofile_id: userprofileId,
+        user_id: userprofileId,
         notification_status: 'Unread'
     });
 };
@@ -72,7 +72,7 @@ const markAsArchived = async (id) => {
 // Mark ALL as read for a user
 const markAllAsRead = async (userprofileId) => {
     return await Notification.updateMany(
-        { userprofile_id: userprofileId, notification_status: 'Unread' },
+        { user_id: userprofileId, notification_status: 'Unread' },
         { notification_status: 'Read' }
     );
 };
@@ -93,7 +93,7 @@ const deleteNotification = async (id) => {
 
 // Delete all notifications for a user
 const deleteAllByUserProfile = async (userprofileId) => {
-    return await Notification.deleteMany({ userprofile_id: userprofileId });
+    return await Notification.deleteMany({ user_id: userprofileId });
 };
 
 module.exports = {

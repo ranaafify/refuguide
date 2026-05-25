@@ -4,7 +4,7 @@ const Payment = require('./payment.model');
 const getAllPayments = async () => {
     return await Payment.find()
         .populate('booking_id', 'booking_date purpose booking_status')
-        .populate('userprofile_id', 'first_name last_name email')
+        .populate('user_id', 'email RoleType')
         .populate('step_id', 'name');
 };
 
@@ -12,7 +12,7 @@ const getAllPayments = async () => {
 const getPaymentById = async (id) => {
     return await Payment.findById(id)
         .populate('booking_id', 'booking_date purpose booking_status')
-        .populate('userprofile_id', 'first_name last_name email')
+        .populate('user_id', 'email RoleType')
         .populate('step_id', 'name');
 };
 
@@ -20,34 +20,34 @@ const getPaymentById = async (id) => {
 const getPaymentsByBooking = async (bookingId) => {
     return await Payment.find({ booking_id: bookingId })
         .populate('booking_id', 'booking_date purpose booking_status')
-        .populate('userprofile_id', 'first_name last_name email');
+        .populate('user_id', 'email RoleType');
 };
 
 // Get payments by userprofile
 const getPaymentsByUserProfile = async (userprofileId) => {
-    return await Payment.find({ userprofile_id: userprofileId })
+    return await Payment.find({ user_id: userprofileId })
         .populate('booking_id', 'booking_date purpose booking_status')
-        .populate('userprofile_id', 'first_name last_name email');
+        .populate('user_id', 'email RoleType');
 };
 
 // Get payments by status
 const getPaymentsByStatus = async (status) => {
     return await Payment.find({ payment_status: status })
         .populate('booking_id', 'booking_date purpose booking_status')
-        .populate('userprofile_id', 'first_name last_name email');
+        .populate('user_id', 'email RoleType');
 };
 
 // Get payments by method
 const getPaymentsByMethod = async (method) => {
     return await Payment.find({ payment_method: method })
         .populate('booking_id', 'booking_date purpose booking_status')
-        .populate('userprofile_id', 'first_name last_name email');
+        .populate('user_id', 'email RoleType');
 };
 
 // Get total amount by userprofile
 const getTotalAmountByUser = async (userprofileId) => {
     const result = await Payment.aggregate([
-        { $match: { userprofile_id: userprofileId, payment_status: 'Completed' } },
+        { $match: { user_id: userprofileId, payment_status: 'Completed' } },
         { $group: { _id: null, total: { $sum: '$amount' } } }
     ]);
     return result[0]?.total || 0;

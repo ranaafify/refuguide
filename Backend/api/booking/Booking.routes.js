@@ -99,16 +99,16 @@ router.post('/', async (req, res) => {
             booking_date,
             booking_status,
             purpose,
-            userprofile_id,
+            user_id,
             resource_center_id,
             booked_at
         } = req.body;
 
         // Check required fields
-        if (!booking_date || !purpose || !userprofile_id || !resource_center_id) {
+        if (!booking_date || !purpose || !user_id) {
             return res.status(400).json({
                 Status: 'Error',
-                message: 'booking_date, purpose, userprofile_id and resource_center_id are required'
+                message: 'booking_date, purpose and user_id are required'
             });
         }
 
@@ -116,8 +116,8 @@ router.post('/', async (req, res) => {
             booking_date,
             booking_status: booking_status || 'Pending',
             purpose,
-            userprofile_id,
-            resource_center_id,
+            user_id,
+            resource_center_id: resource_center_id || 1,
             booked_at: booked_at || Date.now()
         });
 

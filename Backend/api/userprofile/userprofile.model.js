@@ -20,38 +20,6 @@ const userProfileSchema = new mongoose.Schema(
             default: null
         },
 
-        email: {
-            type: String,
-            required: [true, 'Email is required'],
-            unique: true,
-            lowercase: true,
-            trim: true,
-            match: [/^\S+@\S+\.\S+$/, 'Please enter a valid email']
-        },
-
-        password: {
-            type: String,
-            required: [true, 'Password is required'],
-            minlength: [8, 'Password must be at least 8 characters']
-        },
-
-        gender: {
-            type: String,
-            enum: ['Male', 'Female', 'Other'],
-            default: null
-        },
-
-        DOB: {
-            type: Date,
-            default: null
-        },
-
-        nationality: {
-            type: String,
-            trim: true,
-            default: null
-        },
-
         profile_picture: {
             type: String,
             default: null

@@ -3,25 +3,15 @@ const mongoose = require('mongoose');
 const documentSchema = new mongoose.Schema(
     {
         // Foreign Key → links to UserProfile
-        userprofile_id: {
+        profile_id: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'UserProfile',
-            required: [true, 'UserProfile ID is required']
+            required: [true, 'Profile ID is required']
         },
 
         document_type: {
             type: String,
-            enum: [
-                'Passport',
-                'NationalID',
-                'BirthCertificate',
-                'MarriageCertificate',
-                'UNHCRCard',
-                'ResidencePermit',
-                'MedicalRecord',
-                'EducationCertificate',
-                'Other'
-            ],
+            enum: ['Passport', 'UN_Card', 'ID_Card', 'legal', 'Other'],
             required: [true, 'Document type is required']
         },
 
@@ -33,7 +23,7 @@ const documentSchema = new mongoose.Schema(
 
         Status: {
             type: String,
-            enum: ['Pending', 'Approved', 'Rejected', 'UnderReview'],
+            enum: ['Pending', 'Approved', 'Rejected'],
             default: 'Pending',
             required: true
         },

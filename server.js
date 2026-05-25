@@ -1,7 +1,6 @@
 require('dotenv').config()
 
 const express = require('express')
-const mongoose = require('mongoose')
 const cors = require('cors')
 
 const app = express()
@@ -9,9 +8,9 @@ const app = express()
 app.use(cors())
 app.use(express.json())
 
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => console.log('✅ MongoDB Connected!'))
-    .catch((err) => console.log('❌ Error:', err))
+// Initialize MySQL Pool
+const db = require('./Backend/db')
+
 
 app.get('/', (req, res) => {
     res.send('Backend is running!')
@@ -34,6 +33,8 @@ const procedureRouter = require('./Backend/api/procedure/procedure.routes');
 const instructional_contentRouter = require('./Backend/api/instructional_content/instructional_content.routes');
 const backupRouter = require('./Backend/api/backup/backup.routes');
 const agencyRouter = require('./Backend/api/agency/agency.routes');
+const donorRouter = require('./Backend/api/donor/donor.routes');
+const storyRouter = require('./Backend/api/story/story.routes');
 
 
 app.use('/api/user', userRouter);
@@ -52,6 +53,8 @@ app.use('/api/procedure', procedureRouter);
 app.use('/api/instructional_content', instructional_contentRouter);
 app.use('/api/backup', backupRouter);
 app.use('/api/agency', agencyRouter);
+app.use('/api/donor', donorRouter);
+app.use('/api/story', storyRouter);
 
 // Set - Content("Backend/api/user/user.routes.js"); $template
 // Set - Content("Backend/api/userprofile/userprofile.routes.js"); $template

@@ -83,24 +83,17 @@ router.get('/status', async (req, res) => {
 // URL: POST http://localhost:5000/api/document
 router.post('/', async (req, res) => {
     try {
-        const {
-            userprofile_id,
-            document_type,
-            file_path,
-            Status,
-            upload_at
-        } = req.body;
+        const { profile_id, document_type, file_path, Status, upload_at } = req.body;
 
-        // Check required fields
-        if (!userprofile_id || !document_type || !file_path) {
+        if (!profile_id || !document_type || !file_path) {
             return res.status(400).json({
                 Status: 'Error',
-                message: 'userprofile_id, document_type and file_path are required'
+                message: 'profile_id, document_type and file_path are required'
             });
         }
 
         const document = await documentServices.createDocument({
-            userprofile_id,
+            profile_id,
             document_type,
             file_path,
             Status: Status || 'Pending',

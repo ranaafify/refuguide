@@ -1,0 +1,18 @@
+◇ injected env (5) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+✅ Server running on http://localhost:5000
+✅ Connected to MySQL database via Pool!
+  - Altered donor.user_id to allow NULL
+  - Altered donor.card_number to VARCHAR(50)
+  - Altered donor.exp_date to VARCHAR(50)
+  - Altered donor.CVV to VARCHAR(10)
+  - Altered support.user_id to allow NULL
+  - Altered userprofile.ProfilePicture to LONGTEXT
+  - Altered userprofile.Phone Number to allow NULL
+  - Altered userprofile.user_Location to allow NULL
+  - Altered userprofile.last_name to allow NULL
+  - Altered userprofile.language_id to allow NULL
+  - Altered document.file_path to LONGTEXT
+  - Could not add donor.amount: Duplicate column name 'amount'
+  - Could not add donor.cause: Duplicate column name 'cause'
+✅ MySQL schema alterations executed!

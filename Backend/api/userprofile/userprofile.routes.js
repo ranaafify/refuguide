@@ -31,54 +31,26 @@ router.get('/user', async (req, res) => {
     }
 });
 
-router.get('/nationality', async (req, res) => {
-    try {
-        const profiles = await userProfileServices.getProfilesByNationality(req.query.type);
-        res.status(200).json({ Status: 'OK', count: profiles.length, data: profiles });
-    } catch (error) {
-        res.status(500).json({ Status: 'Error', message: error.message });
-    }
-});
-
-router.get('/gender', async (req, res) => {
-    try {
-        const profiles = await userProfileServices.getProfilesByGender(req.query.type);
-        res.status(200).json({ Status: 'OK', count: profiles.length, data: profiles });
-    } catch (error) {
-        res.status(500).json({ Status: 'Error', message: error.message });
-    }
-});
-
-router.post('/login', async (req, res) => {
-    try {
-        const { email, password } = req.body;
-        if (!email || !password) {
-            return res.status(400).json({ Status: 'Error', message: 'Please provide email and password' });
-        }
-        const profile = await userProfileServices.getProfileByEmailWithPassword(email);
-        if (!profile) {
-            return res.status(401).json({ Status: 'Error', message: 'Invalid email or password' });
-        }
-        if (profile.password !== password) {
-            return res.status(401).json({ Status: 'Error', message: 'Invalid email or password' });
-        }
-        res.status(200).json({ Status: 'OK', message: 'Logged in successfully', data: profile });
-    } catch (error) {
-        res.status(500).json({ Status: 'Error', message: error.message });
-    }
-});
-
+// ─── CREATE PROFILE ───────────────────────────────────────────────────────────
+// URL: POST http://localhost:5000/api/userprofile
 router.post('/', async (req, res) => {
     try {
-        const { first_name, last_name, phone_number, email, password, gender, DOB, nationality, profile_picture, user_location, user_id, language_id } = req.body;
-        if (!first_name || !last_name || !email || !password || !user_id) {
-            return res.status(400).json({ Status: 'Error', message: 'first_name, last_name, email, password and user_id are required' });
+        const { first_name, last_name, phone_number, profile_picture, user_location, user_id, language_id } = req.body;
+
+        if (!first_name || !user_id) {
+            return res.status(400).json({ Status: 'Error', message: 'first_name and user_id are required' });
         }
-        const exists = await userProfileServices.getProfileByEmail(email);
-        if (exists) {
-            return res.status(400).json({ Status: 'Error', message: 'Email already registered' });
-        }
-        const profile = await userProfileServices.createProfile({ first_name, last_name, phone_number, email, password, gender, DOB, nationality, profile_picture, user_location, user_id, language_id });
+
+        const profile = await userProfileServices.createProfile({
+            first_name,
+            last_name,
+            phone_number,
+            profile_picture,
+            user_location,
+            user_id,
+            language_id
+        });
+
         res.status(201).json({ Status: 'OK', message: 'Profile created successfully', data: profile });
     } catch (error) {
         res.status(500).json({ Status: 'Error', message: error.message });

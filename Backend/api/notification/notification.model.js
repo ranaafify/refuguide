@@ -16,16 +16,16 @@ const notificationSchema = new mongoose.Schema(
 
         notification_status: {
             type: String,
-            enum: ['Unread', 'Read', 'Archived'],
-            default: 'Unread',
+            enum: ['Pending', 'Sent', 'Delivered', 'Read', 'Failed'],
+            default: 'Pending',
             required: true
         },
 
-        // Foreign Key → links to UserProfile
-        userprofile_id: {
+        // Foreign Key → links to User
+        user_id: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: 'UserProfile',
-            required: [true, 'UserProfile ID is required']
+            ref: 'User',
+            required: [true, 'User ID is required']
         }
     },
     {

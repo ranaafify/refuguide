@@ -28,19 +28,7 @@ const languageSchema = new mongoose.Schema(
         language_name: {
             type: String,
             required: [true, 'Language name is required'],
-            trim: true,
-            enum: [
-                'Arabic',
-                'English',
-                'French',
-                'Somali',
-                'Tigrinya',
-                'Amharic',
-                'Turkish',
-                'Swahili',
-                'Hausa',
-                'Other'
-            ]
+            trim: true
         }
     },
     {

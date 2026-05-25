@@ -2,6 +2,21 @@ const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema(
     {
+        email: {
+            type: String,
+            required: [true, 'Email is required'],
+            unique: true,
+            lowercase: true,
+            trim: true,
+            match: [/^\S+@\S+\.\S+$/, 'Please enter a valid email']
+        },
+
+        password: {
+            type: String,
+            required: [true, 'Password is required'],
+            minlength: [8, 'Password must be at least 8 characters']
+        },
+
         RoleType: {
             type: String,
             enum: ['refugee', 'admin', 'employee', 'donor'],
@@ -11,13 +26,13 @@ const userSchema = new mongoose.Schema(
 
         AccountStatus: {
             type: String,
-            enum: ['Active', 'Inactive', 'Suspended'],
-            default: 'Active',
+            enum: ['active', 'pending verification', 'suspended'],
+            default: 'pending verification',
             required: true
         }
     },
     {
-        timestamps: true // auto adds createdAt and updatedAt
+        timestamps: true
     }
 );
 

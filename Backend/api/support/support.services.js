@@ -1,122 +1,71 @@
-const Support = require('./support.model');
+const db = require('../../db');
 
-// Get all support tickets
+function mapSupport(r) {
+    if (!r) return null;
+    return { support_id: r.support_id, _id: r.support_id, user_id: r.user_id, subject: r.subject, description: r.description, submission_date: r.submission_date, status: r.status };
+}
+
 const getAllSupports = async () => {
-    return await Support.find()
-        .populate('userprofile_id', 'first_name last_name email')
-        .sort({ submission_date: -1 });
+    const [rows] = await db.query('SELECT * FROM `support` ORDER BY `submission_date` DESC');
+    return rows.map(mapSupport);
 };
 
-// Get support by ID
 const getSupportById = async (id) => {
-    return await Support.findById(id)
-        .populate('userprofile_id', 'first_name last_name email');
+    if (!id) return null;
+    const [rows] = await db.query('SELECT * FROM `support` WHERE `support_id` = ?', [id]);
+    return rows.length ? mapSupport(rows[0]) : null;
 };
 
-// Get supports by userprofile
-const getSupportsByUserProfile = async (userprofileId) => {
-    return await Support.find({ userprofile_id: userprofileId })
-        .populate('userprofile_id', 'first_name last_name email')
-        .sort({ submission_date: -1 });
+const getSupportsByUser = async (userId) => {
+    const [rows] = await db.query('SELECT * FROM `support` WHERE `user_id` = ? ORDER BY `submission_date` DESC', [userId]);
+    return rows.map(mapSupport);
 };
 
-// Get supports by status
 const getSupportsByStatus = async (status) => {
-    return await Support.find({ status: status })
-        .populate('userprofile_id', 'first_name last_name email')
-        .sort({ submission_date: -1 });
+    const [rows] = await db.query('SELECT * FROM `support` WHERE `status` = ? ORDER BY `submission_date` DESC', [status]);
+    return rows.map(mapSupport);
 };
 
-// Search supports by subject
 const getSupportsBySubject = async (subject) => {
-    return await Support.find({
-        subject: new RegExp(subject, 'i')
-    })
-        .populate('userprofile_id', 'first_name last_name email')
-        .sort({ submission_date: -1 });
+    const [rows] = await db.query('SELECT * FROM `support` WHERE `subject` LIKE ? ORDER BY `submission_date` DESC', [`%${subject}%`]);
+    return rows.map(mapSupport);
 };
 
-// Count tickets by status
 const countByStatus = async () => {
-    return await Support.aggregate([
-        {
-            $group: {
-                _id: '$status',
-                count: { $sum: 1 }
-            }
-        },
-        { $sort: { _id: 1 } }
-    ]);
+    const [rows] = await db.query('SELECT `status`, COUNT(*) as count FROM `support` GROUP BY `status` ORDER BY `status`');
+    return rows.map(r => ({ _id: r.status, count: r.count }));
 };
 
-// Create new support ticket
 const createSupport = async (data) => {
-    const support = new Support(data);
-    return await support.save();
+    const [result] = await db.query(
+        'INSERT INTO `support` (`user_id`, `subject`, `description`, `submission_date`, `status`) VALUES (?, ?, ?, ?, ?)',
+        [data.user_id || null, data.subject || '', data.description || '', data.submission_date ? new Date(data.submission_date) : new Date(), data.status || 'pending']
+    );
+    return getSupportById(result.insertId);
 };
 
-// Update support
 const updateSupport = async (id, data) => {
-    return await Support.findByIdAndUpdate(
-        id,
-        data,
-        { new: true }
-    );
+    const fields = [];
+    const values = [];
+    if (data.subject !== undefined) { fields.push('`subject` = ?'); values.push(data.subject); }
+    if (data.description !== undefined) { fields.push('`description` = ?'); values.push(data.description); }
+    if (data.status !== undefined) { fields.push('`status` = ?'); values.push(data.status); }
+    if (fields.length === 0) return getSupportById(id);
+    values.push(id);
+    await db.query(`UPDATE \`support\` SET ${fields.join(', ')} WHERE \`support_id\` = ?`, values);
+    return getSupportById(id);
 };
 
-// Mark as InProgress
-const markInProgress = async (id) => {
-    return await Support.findByIdAndUpdate(
-        id,
-        { status: 'InProgress' },
-        { new: true }
-    );
-};
+const markInProgress = async (id) => updateSupport(id, { status: 'confirmed' });
+const markResolved    = async (id) => updateSupport(id, { status: 'confirmed' });
+const markClosed      = async (id) => updateSupport(id, { status: 'declined' });
+const markCancelled   = async (id) => updateSupport(id, { status: 'declined' });
 
-// Mark as Resolved
-const markResolved = async (id) => {
-    return await Support.findByIdAndUpdate(
-        id,
-        { status: 'Resolved' },
-        { new: true }
-    );
-};
-
-// Mark as Closed
-const markClosed = async (id) => {
-    return await Support.findByIdAndUpdate(
-        id,
-        { status: 'Closed' },
-        { new: true }
-    );
-};
-
-// Mark as Cancelled
-const markCancelled = async (id) => {
-    return await Support.findByIdAndUpdate(
-        id,
-        { status: 'Cancelled' },
-        { new: true }
-    );
-};
-
-// Delete support ticket
 const deleteSupport = async (id) => {
-    return await Support.findByIdAndDelete(id);
+    const support = await getSupportById(id);
+    if (!support) return null;
+    await db.query('DELETE FROM `support` WHERE `support_id` = ?', [id]);
+    return support;
 };
 
-module.exports = {
-    getAllSupports,
-    getSupportById,
-    getSupportsByUserProfile,
-    getSupportsByStatus,
-    getSupportsBySubject,
-    countByStatus,
-    createSupport,
-    updateSupport,
-    markInProgress,
-    markResolved,
-    markClosed,
-    markCancelled,
-    deleteSupport
-};
+module.exports = { getAllSupports, getSupportById, getSupportsByUser, getSupportsByStatus, getSupportsBySubject, countByStatus, createSupport, updateSupport, markInProgress, markResolved, markClosed, markCancelled, deleteSupport };

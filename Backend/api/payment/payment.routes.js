@@ -101,7 +101,7 @@ router.get('/total', async (req, res) => {
         const total = await paymentServices.getTotalAmountByUser(req.query.id);
         res.status(200).json({
             Status: 'OK',
-            userprofile_id: req.query.id,
+            user_id: req.query.id,
             total_amount: total
         });
     } catch (error) {
@@ -116,7 +116,7 @@ router.post('/', async (req, res) => {
         const {
             booking_id,
             step_id,
-            userprofile_id,
+            user_id,
             payment_method,
             card_type,
             cardholder_name,
@@ -128,10 +128,10 @@ router.post('/', async (req, res) => {
         } = req.body;
 
         // Check required fields
-        if (!booking_id || !userprofile_id || !payment_method || !amount) {
+        if (!booking_id || !user_id || !payment_method || !amount) {
             return res.status(400).json({
                 Status: 'Error',
-                message: 'booking_id, userprofile_id, payment_method and amount are required'
+                message: 'booking_id, user_id, payment_method and amount are required'
             });
         }
 
@@ -151,7 +151,7 @@ router.post('/', async (req, res) => {
         const payment = await paymentServices.createPayment({
             booking_id,
             step_id,
-            userprofile_id,
+            user_id,
             payment_method,
             card_type,
             cardholder_name,

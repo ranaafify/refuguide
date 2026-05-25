@@ -38,7 +38,7 @@ router.get('/find', async (req, res) => {
 // URL: GET http://localhost:5000/api/support/user?id=123
 router.get('/user', async (req, res) => {
     try {
-        const supports = await supportServices.getSupportsByUserProfile(req.query.id);
+        const supports = await supportServices.getSupportsByUser(req.query.id);
         res.status(200).json({
             Status: 'OK',
             count: supports.length,
@@ -97,28 +97,21 @@ router.get('/count', async (req, res) => {
 // URL: POST http://localhost:5000/api/support
 router.post('/', async (req, res) => {
     try {
-        const {
-            userprofile_id,
-            subject,
-            description,
-            submission_date,
-            status
-        } = req.body;
+        const { user_id, subject, description, submission_date, status } = req.body;
 
-        // Check required fields
-        if (!userprofile_id || !subject || !description) {
+        if (!subject || !description) {
             return res.status(400).json({
                 Status: 'Error',
-                message: 'userprofile_id, subject and description are required'
+                message: 'subject and description are required'
             });
         }
 
         const support = await supportServices.createSupport({
-            userprofile_id,
+            user_id: user_id || null,
             subject,
             description,
             submission_date: submission_date || Date.now(),
-            status: status || 'Open'
+            status: status || 'pending'
         });
 
         res.status(201).json({

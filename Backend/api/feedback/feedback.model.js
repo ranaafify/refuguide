@@ -2,11 +2,11 @@ const mongoose = require('mongoose');
 
 const feedBackSchema = new mongoose.Schema(
     {
-        // Foreign Key → links to UserProfile
-        userprofile_id: {
+        // Foreign Key → links to User
+        user_id: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: 'UserProfile',
-            required: [true, 'UserProfile ID is required']
+            ref: 'User',
+            required: [true, 'User ID is required']
         },
 
         rating: {

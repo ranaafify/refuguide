@@ -1,105 +1,60 @@
-const Booking = require('./Booking.model');
+const db = require('../../db');
 
-// Get all bookings
+function mapBooking(r) {
+    if (!r) return null;
+    return { booking_id: r.booking_id, _id: r.booking_id, booking_date: r.booking_date, booking_status: r.booking_status, purpose: r.purpose, user_id: r.user_id, resource_center_id: r.resource_center_id, booked_at: r.booked_at };
+}
+
 const getAllBookings = async () => {
-    return await Booking.find()
-        .populate('userprofile_id', 'first_name last_name email')
-        .populate('resource_center_id', 'name location');
+    const [rows] = await db.query('SELECT * FROM `booking` ORDER BY `booking_id` DESC');
+    return rows.map(mapBooking);
 };
-
-// Get booking by ID
 const getBookingById = async (id) => {
-    return await Booking.findById(id)
-        .populate('userprofile_id', 'first_name last_name email')
-        .populate('resource_center_id', 'name location');
+    if (!id) return null;
+    const [rows] = await db.query('SELECT * FROM `booking` WHERE `booking_id` = ?', [id]);
+    return rows.length ? mapBooking(rows[0]) : null;
 };
-
-// Get bookings by userprofile ID
-const getBookingsByUserProfile = async (userprofileId) => {
-    return await Booking.find({ userprofile_id: userprofileId })
-        .populate('userprofile_id', 'first_name last_name email')
-        .populate('resource_center_id', 'name location');
+const getBookingsByUserProfile = async (userId) => {
+    const [rows] = await db.query('SELECT * FROM `booking` WHERE `user_id` = ? ORDER BY `booking_id` DESC', [userId]);
+    return rows.map(mapBooking);
 };
-
-// Get bookings by status
 const getBookingsByStatus = async (status) => {
-    return await Booking.find({ booking_status: status })
-        .populate('userprofile_id', 'first_name last_name email')
-        .populate('resource_center_id', 'name location');
+    const [rows] = await db.query('SELECT * FROM `booking` WHERE `booking_status` = ?', [status]);
+    return rows.map(mapBooking);
 };
-
-// Get bookings by resource center
-const getBookingsByResourceCenter = async (resourceCenterId) => {
-    return await Booking.find({ resource_center_id: resourceCenterId })
-        .populate('userprofile_id', 'first_name last_name email')
-        .populate('resource_center_id', 'name location');
+const getBookingsByResourceCenter = async (centerId) => {
+    const [rows] = await db.query('SELECT * FROM `booking` WHERE `resource_center_id` = ?', [centerId]);
+    return rows.map(mapBooking);
 };
-
-// Get bookings by date
 const getBookingsByDate = async (date) => {
-    return await Booking.find({ booking_date: date })
-        .populate('userprofile_id', 'first_name last_name email')
-        .populate('resource_center_id', 'name location');
+    const [rows] = await db.query('SELECT * FROM `booking` WHERE `booking_date` = ?', [date]);
+    return rows.map(mapBooking);
 };
-
-// Create new booking
 const createBooking = async (data) => {
-    const booking = new Booking(data);
-    return await booking.save();
+    const [result] = await db.query(
+        'INSERT INTO `booking` (`booking_date`, `booking_status`, `purpose`, `user_id`, `resource_center_id`, `booked_at`) VALUES (?, ?, ?, ?, ?, ?)',
+        [data.booking_date, data.booking_status || 'Pending', data.purpose, data.user_id, data.resource_center_id, data.booked_at ? new Date(data.booked_at) : new Date()]
+    );
+    return getBookingById(result.insertId);
 };
-
-// Update booking
 const updateBooking = async (id, data) => {
-    return await Booking.findByIdAndUpdate(
-        id,
-        data,
-        { new: true }
-    );
+    const fields = []; const values = [];
+    if (data.booking_status !== undefined) { fields.push('`booking_status` = ?'); values.push(data.booking_status); }
+    if (data.purpose !== undefined) { fields.push('`purpose` = ?'); values.push(data.purpose); }
+    if (data.booking_date !== undefined) { fields.push('`booking_date` = ?'); values.push(data.booking_date); }
+    if (fields.length === 0) return getBookingById(id);
+    values.push(id);
+    await db.query(`UPDATE \`booking\` SET ${fields.join(', ')} WHERE \`booking_id\` = ?`, values);
+    return getBookingById(id);
+};
+const cancelBooking   = async (id) => updateBooking(id, { booking_status: 'Cancelled' });
+const confirmBooking  = async (id) => updateBooking(id, { booking_status: 'Confirmed' });
+const completeBooking = async (id) => updateBooking(id, { booking_status: 'Completed' });
+const deleteBooking   = async (id) => {
+    const b = await getBookingById(id);
+    if (!b) return null;
+    await db.query('DELETE FROM `booking` WHERE `booking_id` = ?', [id]);
+    return b;
 };
 
-// Cancel booking
-const cancelBooking = async (id) => {
-    return await Booking.findByIdAndUpdate(
-        id,
-        { booking_status: 'Cancelled' },
-        { new: true }
-    );
-};
-
-// Confirm booking
-const confirmBooking = async (id) => {
-    return await Booking.findByIdAndUpdate(
-        id,
-        { booking_status: 'Confirmed' },
-        { new: true }
-    );
-};
-
-// Complete booking
-const completeBooking = async (id) => {
-    return await Booking.findByIdAndUpdate(
-        id,
-        { booking_status: 'Completed' },
-        { new: true }
-    );
-};
-
-// Delete booking
-const deleteBooking = async (id) => {
-    return await Booking.findByIdAndDelete(id);
-};
-
-module.exports = {
-    getAllBookings,
-    getBookingById,
-    getBookingsByUserProfile,
-    getBookingsByStatus,
-    getBookingsByResourceCenter,
-    getBookingsByDate,
-    createBooking,
-    updateBooking,
-    cancelBooking,
-    confirmBooking,
-    completeBooking,
-    deleteBooking
-};
+module.exports = { getAllBookings, getBookingById, getBookingsByUserProfile, getBookingsByStatus, getBookingsByResourceCenter, getBookingsByDate, createBooking, updateBooking, cancelBooking, confirmBooking, completeBooking, deleteBooking };

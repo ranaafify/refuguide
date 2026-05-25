@@ -16,22 +16,22 @@ const paymentSchema = new mongoose.Schema(
             default: null
         },
 
-        // Foreign Key → links to UserProfile
-        userprofile_id: {
+        // Foreign Key → links to User
+        user_id: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: 'UserProfile',
-            required: [true, 'UserProfile ID is required']
+            ref: 'User',
+            required: [true, 'User ID is required']
         },
 
         payment_method: {
             type: String,
-            enum: ['CreditCard', 'DebitCard', 'Cash', 'BankTransfer', 'Online'],
+            enum: ['bank', 'instapay'],
             required: [true, 'Payment method is required']
         },
 
         card_type: {
             type: String,
-            enum: ['Visa', 'Mastercard', 'AmericanExpress', 'Other', null],
+            enum: ['mastercard', 'Visa', 'Meeza', null],
             default: null
         },
 
@@ -41,11 +41,9 @@ const paymentSchema = new mongoose.Schema(
             default: null
         },
 
-        // Store only last 4 digits for security
         card_number: {
             type: String,
             trim: true,
-            maxlength: [4, 'Only store last 4 digits'],
             default: null
         },
 
@@ -56,9 +54,8 @@ const paymentSchema = new mongoose.Schema(
         },
 
         amount: {
-            type: Number,
-            required: [true, 'Amount is required'],
-            min: [0, 'Amount cannot be negative']
+            type: String,
+            required: [true, 'Amount is required']
         },
 
         payment_date: {
@@ -68,7 +65,7 @@ const paymentSchema = new mongoose.Schema(
 
         payment_status: {
             type: String,
-            enum: ['Pending', 'Completed', 'Failed', 'Refunded', 'Cancelled'],
+            enum: ['Pending', 'Processing', 'Completed', 'Failed'],
             default: 'Pending',
             required: true
         }

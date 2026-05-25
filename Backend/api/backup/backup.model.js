@@ -18,15 +18,7 @@ const backupSchema = new mongoose.Schema(
         backup_storage: {
             type: String,
             required: [true, 'Backup storage location is required'],
-            trim: true,
-            enum: [
-                'LocalStorage',
-                'CloudStorage',
-                'GoogleDrive',
-                'AmazonS3',
-                'OneDrive',
-                'Other'
-            ]
+            trim: true
         }
     },
     {

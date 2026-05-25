@@ -98,16 +98,16 @@ router.get('/breakdown', async (req, res) => {
 router.post('/', async (req, res) => {
     try {
         const {
-            userprofile_id,
+            user_id,
             rating,
             comments
         } = req.body;
 
         // Check required fields
-        if (!userprofile_id || !rating || !comments) {
+        if (!user_id || !rating || !comments) {
             return res.status(400).json({
                 Status: 'Error',
-                message: 'userprofile_id, rating and comments are required'
+                message: 'user_id, rating and comments are required'
             });
         }
 
@@ -120,7 +120,7 @@ router.post('/', async (req, res) => {
         }
 
         const feedBack = await feedBackServices.createFeedBack({
-            userprofile_id,
+            user_id,
             rating,
             comments
         });

@@ -86,7 +86,7 @@ router.get('/count', async (req, res) => {
         const count = await notificationServices.countUnreadByUserProfile(req.query.id);
         res.status(200).json({
             Status: 'OK',
-            userprofile_id: req.query.id,
+            user_id: req.query.id,
             unread_count: count
         });
     } catch (error) {
@@ -102,14 +102,14 @@ router.post('/', async (req, res) => {
             message_body,
             title,
             notification_status,
-            userprofile_id
+            user_id
         } = req.body;
 
         // Check required fields
-        if (!message_body || !title || !userprofile_id) {
+        if (!message_body || !title || !user_id) {
             return res.status(400).json({
                 Status: 'Error',
-                message: 'message_body, title and userprofile_id are required'
+                message: 'message_body, title and user_id are required'
             });
         }
 
@@ -117,7 +117,7 @@ router.post('/', async (req, res) => {
             message_body,
             title,
             notification_status: notification_status || 'Unread',
-            userprofile_id
+            user_id
         });
 
         res.status(201).json({

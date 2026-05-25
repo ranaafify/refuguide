@@ -2,11 +2,11 @@ const mongoose = require('mongoose');
 
 const supportSchema = new mongoose.Schema(
     {
-        // Foreign Key → links to UserProfile
-        userprofile_id: {
+        // Foreign Key → links to User (optional for guest contact submissions)
+        user_id: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: 'UserProfile',
-            required: [true, 'UserProfile ID is required']
+            ref: 'User',
+            default: null
         },
 
         subject: {
@@ -30,14 +30,8 @@ const supportSchema = new mongoose.Schema(
 
         status: {
             type: String,
-            enum: [
-                'Open',
-                'InProgress',
-                'Resolved',
-                'Closed',
-                'Cancelled'
-            ],
-            default: 'Open',
+            enum: ['pending', 'confirmed', 'declined'],
+            default: 'pending',
             required: true
         }
     },

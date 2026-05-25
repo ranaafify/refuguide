@@ -9,7 +9,7 @@ const bookingSchema = new mongoose.Schema(
 
         booking_status: {
             type: String,
-            enum: ['Pending', 'Confirmed', 'Cancelled', 'Completed'],
+            enum: ['Pending', 'Confirmed', 'Cancelled', 'Completed', 'No-Show'],
             default: 'Pending',
             required: true
         },
@@ -21,11 +21,11 @@ const bookingSchema = new mongoose.Schema(
             maxlength: [255, 'Purpose cannot exceed 255 characters']
         },
 
-        // Foreign Key → links to UserProfile
-        userprofile_id: {
+        // Foreign Key → links to User
+        user_id: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: 'UserProfile',
-            required: [true, 'UserProfile ID is required']
+            ref: 'User',
+            required: [true, 'User ID is required']
         },
 
         // Foreign Key → links to ResourceCenter

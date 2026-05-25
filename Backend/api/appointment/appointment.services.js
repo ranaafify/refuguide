@@ -1,107 +1,61 @@
-const Appointment = require('./appointment.model');
+const db = require('../../db');
 
-// Get all appointments
+function mapAppointment(r) {
+    if (!r) return null;
+    return { appointment_id: r.appointment_id, _id: r.appointment_id, agency_id: r.agency_id, booking_id: r.booking_id, ScheduledStartTime: r.ScheduledStartTime, ScheduledEndTime: r.ScheduledEndTime, location: r.location, Status: r.Status };
+}
+
 const getAllAppointments = async () => {
-    return await Appointment.find()
-        .populate('agency_id', 'name location')
-        .populate('booking_id', 'booking_date purpose booking_status');
+    const [rows] = await db.query('SELECT * FROM `appointment` ORDER BY `appointment_id` DESC');
+    return rows.map(mapAppointment);
 };
-
-// Get appointment by ID
 const getAppointmentById = async (id) => {
-    return await Appointment.findById(id)
-        .populate('agency_id', 'name location')
-        .populate('booking_id', 'booking_date purpose booking_status');
+    if (!id) return null;
+    const [rows] = await db.query('SELECT * FROM `appointment` WHERE `appointment_id` = ?', [id]);
+    return rows.length ? mapAppointment(rows[0]) : null;
 };
-
-// Get appointments by agency
 const getAppointmentsByAgency = async (agencyId) => {
-    return await Appointment.find({ agency_id: agencyId })
-        .populate('agency_id', 'name location')
-        .populate('booking_id', 'booking_date purpose booking_status');
+    const [rows] = await db.query('SELECT * FROM `appointment` WHERE `agency_id` = ?', [agencyId]);
+    return rows.map(mapAppointment);
 };
-
-// Get appointments by booking
 const getAppointmentsByBooking = async (bookingId) => {
-    return await Appointment.find({ booking_id: bookingId })
-        .populate('agency_id', 'name location')
-        .populate('booking_id', 'booking_date purpose booking_status');
+    const [rows] = await db.query('SELECT * FROM `appointment` WHERE `booking_id` = ?', [bookingId]);
+    return rows.map(mapAppointment);
 };
-
-// Get appointments by status
 const getAppointmentsByStatus = async (status) => {
-    return await Appointment.find({ Status: status })
-        .populate('agency_id', 'name location')
-        .populate('booking_id', 'booking_date purpose booking_status');
+    const [rows] = await db.query('SELECT * FROM `appointment` WHERE `Status` = ?', [status]);
+    return rows.map(mapAppointment);
 };
-
-// Get appointments by location
 const getAppointmentsByLocation = async (location) => {
-    return await Appointment.find({
-        location: new RegExp(location, 'i')
-    })
-        .populate('agency_id', 'name location')
-        .populate('booking_id', 'booking_date purpose booking_status');
+    const [rows] = await db.query('SELECT * FROM `appointment` WHERE `location` LIKE ?', [`%${location}%`]);
+    return rows.map(mapAppointment);
 };
-
-// Create new appointment
 const createAppointment = async (data) => {
-    const appointment = new Appointment(data);
-    return await appointment.save();
+    const [result] = await db.query(
+        'INSERT INTO `appointment` (`agency_id`, `booking_id`, `ScheduledStartTime`, `ScheduledEndTime`, `location`, `Status`) VALUES (?, ?, ?, ?, ?, ?)',
+        [data.agency_id, data.booking_id, data.ScheduledStartTime, data.ScheduledEndTime, data.location, data.Status || 'Pending']
+    );
+    return getAppointmentById(result.insertId);
 };
-
-// Update appointment
 const updateAppointment = async (id, data) => {
-    return await Appointment.findByIdAndUpdate(
-        id,
-        data,
-        { new: true }
-    );
+    const fields = []; const values = [];
+    if (data.Status !== undefined) { fields.push('`Status` = ?'); values.push(data.Status); }
+    if (data.location !== undefined) { fields.push('`location` = ?'); values.push(data.location); }
+    if (data.ScheduledStartTime !== undefined) { fields.push('`ScheduledStartTime` = ?'); values.push(data.ScheduledStartTime); }
+    if (data.ScheduledEndTime !== undefined) { fields.push('`ScheduledEndTime` = ?'); values.push(data.ScheduledEndTime); }
+    if (fields.length === 0) return getAppointmentById(id);
+    values.push(id);
+    await db.query(`UPDATE \`appointment\` SET ${fields.join(', ')} WHERE \`appointment_id\` = ?`, values);
+    return getAppointmentById(id);
+};
+const cancelAppointment  = async (id) => updateAppointment(id, { Status: 'No-Show' });
+const completeAppointment = async (id) => updateAppointment(id, { Status: 'Completed' });
+const noShowAppointment   = async (id) => updateAppointment(id, { Status: 'No-Show' });
+const deleteAppointment   = async (id) => {
+    const appt = await getAppointmentById(id);
+    if (!appt) return null;
+    await db.query('DELETE FROM `appointment` WHERE `appointment_id` = ?', [id]);
+    return appt;
 };
 
-// Cancel appointment
-const cancelAppointment = async (id) => {
-    return await Appointment.findByIdAndUpdate(
-        id,
-        { Status: 'Cancelled' },
-        { new: true }
-    );
-};
-
-// Complete appointment
-const completeAppointment = async (id) => {
-    return await Appointment.findByIdAndUpdate(
-        id,
-        { Status: 'Completed' },
-        { new: true }
-    );
-};
-
-// Mark as NoShow
-const noShowAppointment = async (id) => {
-    return await Appointment.findByIdAndUpdate(
-        id,
-        { Status: 'NoShow' },
-        { new: true }
-    );
-};
-
-// Delete appointment
-const deleteAppointment = async (id) => {
-    return await Appointment.findByIdAndDelete(id);
-};
-
-module.exports = {
-    getAllAppointments,
-    getAppointmentById,
-    getAppointmentsByAgency,
-    getAppointmentsByBooking,
-    getAppointmentsByStatus,
-    getAppointmentsByLocation,
-    createAppointment,
-    updateAppointment,
-    cancelAppointment,
-    completeAppointment,
-    noShowAppointment,
-    deleteAppointment
-};
+module.exports = { getAllAppointments, getAppointmentById, getAppointmentsByAgency, getAppointmentsByBooking, getAppointmentsByStatus, getAppointmentsByLocation, createAppointment, updateAppointment, cancelAppointment, completeAppointment, noShowAppointment, deleteAppointment };

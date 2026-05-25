@@ -27,16 +27,13 @@ const resourceCenterSchema = new mongoose.Schema(
             type: String,
             required: [true, 'Category is required'],
             enum: [
-                'Legal',
-                'Health',
-                'Education',
-                'Housing',
-                'Employment',
-                'Financial',
-                'Social',
-                'Emergency',
-                'Documentation',
-                'Other'
+                'health care',
+                'education',
+                'legal services',
+                'translator',
+                'housing services',
+                'employment_services',
+                'appointment'
             ]
         }
     },
