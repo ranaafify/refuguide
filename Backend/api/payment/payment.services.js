@@ -1,127 +1,110 @@
-const Payment = require('./payment.model');
+const db = require('../../db');
 
-// Get all payments
+function mapPayment(r) {
+    if (!r) return null;
+    return {
+        payment_id: r.payment_id,
+        booking_id: r.booking_id,
+        user_id: r.user_id,
+        payment_method: r.payment_method,
+        card_type: r.card_type,
+        cardholder_name: r.cardholder_name,
+        card_number: r.card_number,
+        expiry_date: r.expiry_date,
+        amount: r.amount,
+        payment_date: r.payment_date,
+        payment_status: r.payment_status,
+        created_at: r.created_at,
+        updated_at: r.updated_at,
+    };
+}
+
 const getAllPayments = async () => {
-    return await Payment.find()
-        .populate('booking_id', 'booking_date purpose booking_status')
-        .populate('user_id', 'email RoleType')
-        .populate('step_id', 'name');
+    const [rows] = await db.query('SELECT * FROM `payment` ORDER BY `payment_id` DESC');
+    return rows.map(mapPayment);
 };
 
-// Get payment by ID
 const getPaymentById = async (id) => {
-    return await Payment.findById(id)
-        .populate('booking_id', 'booking_date purpose booking_status')
-        .populate('user_id', 'email RoleType')
-        .populate('step_id', 'name');
+    const [rows] = await db.query('SELECT * FROM `payment` WHERE `payment_id` = ?', [id]);
+    return rows.length ? mapPayment(rows[0]) : null;
 };
 
-// Get payments by booking
 const getPaymentsByBooking = async (bookingId) => {
-    return await Payment.find({ booking_id: bookingId })
-        .populate('booking_id', 'booking_date purpose booking_status')
-        .populate('user_id', 'email RoleType');
+    const [rows] = await db.query('SELECT * FROM `payment` WHERE `booking_id` = ? ORDER BY `payment_id` DESC', [bookingId]);
+    return rows.map(mapPayment);
 };
 
-// Get payments by userprofile
-const getPaymentsByUserProfile = async (userprofileId) => {
-    return await Payment.find({ user_id: userprofileId })
-        .populate('booking_id', 'booking_date purpose booking_status')
-        .populate('user_id', 'email RoleType');
+const getPaymentsByUserProfile = async (userId) => {
+    const [rows] = await db.query('SELECT * FROM `payment` WHERE `user_id` = ? ORDER BY `payment_id` DESC', [userId]);
+    return rows.map(mapPayment);
 };
 
-// Get payments by status
 const getPaymentsByStatus = async (status) => {
-    return await Payment.find({ payment_status: status })
-        .populate('booking_id', 'booking_date purpose booking_status')
-        .populate('user_id', 'email RoleType');
+    const [rows] = await db.query('SELECT * FROM `payment` WHERE `payment_status` = ?', [status]);
+    return rows.map(mapPayment);
 };
 
-// Get payments by method
 const getPaymentsByMethod = async (method) => {
-    return await Payment.find({ payment_method: method })
-        .populate('booking_id', 'booking_date purpose booking_status')
-        .populate('user_id', 'email RoleType');
+    const [rows] = await db.query('SELECT * FROM `payment` WHERE `payment_method` = ?', [method]);
+    return rows.map(mapPayment);
 };
 
-// Get total amount by userprofile
-const getTotalAmountByUser = async (userprofileId) => {
-    const result = await Payment.aggregate([
-        { $match: { user_id: userprofileId, payment_status: 'Completed' } },
-        { $group: { _id: null, total: { $sum: '$amount' } } }
-    ]);
-    return result[0]?.total || 0;
+const getTotalAmountByUser = async (userId) => {
+    const [rows] = await db.query(
+        "SELECT SUM(CAST(`amount` AS DECIMAL(10,2))) AS total FROM `payment` WHERE `user_id` = ? AND `payment_status` = 'Completed'",
+        [userId]
+    );
+    return rows[0]?.total || 0;
 };
 
-// Create new payment
 const createPayment = async (data) => {
-    const payment = new Payment(data);
-    return await payment.save();
+    const [result] = await db.query(
+        `INSERT INTO \`payment\` (\`booking_id\`, \`user_id\`, \`payment_method\`, \`card_type\`, \`cardholder_name\`, \`card_number\`, \`expiry_date\`, \`amount\`, \`payment_date\`, \`payment_status\`)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+            data.booking_id || null,
+            data.user_id || null,
+            data.payment_method,
+            data.card_type || null,
+            data.cardholder_name || null,
+            data.card_number ? String(data.card_number).slice(-4) : null,
+            data.expiry_date || null,
+            data.amount,
+            data.payment_date ? new Date(data.payment_date) : new Date(),
+            data.payment_status || 'Pending',
+        ]
+    );
+    return getPaymentById(result.insertId);
 };
 
-// Update payment
 const updatePayment = async (id, data) => {
-    return await Payment.findByIdAndUpdate(
-        id,
-        data,
-        { new: true }
-    );
+    const fields = []; const values = [];
+    if (data.payment_method  !== undefined) { fields.push('`payment_method` = ?');  values.push(data.payment_method); }
+    if (data.payment_status  !== undefined) { fields.push('`payment_status` = ?');  values.push(data.payment_status); }
+    if (data.amount          !== undefined) { fields.push('`amount` = ?');           values.push(data.amount); }
+    if (data.card_type       !== undefined) { fields.push('`card_type` = ?');        values.push(data.card_type); }
+    if (data.cardholder_name !== undefined) { fields.push('`cardholder_name` = ?');  values.push(data.cardholder_name); }
+    if (fields.length === 0) return getPaymentById(id);
+    values.push(id);
+    await db.query(`UPDATE \`payment\` SET ${fields.join(', ')} WHERE \`payment_id\` = ?`, values);
+    return getPaymentById(id);
 };
 
-// Complete payment
-const completePayment = async (id) => {
-    return await Payment.findByIdAndUpdate(
-        id,
-        { payment_status: 'Completed' },
-        { new: true }
-    );
-};
+const completePayment = async (id) => updatePayment(id, { payment_status: 'Completed' });
+const failPayment     = async (id) => updatePayment(id, { payment_status: 'Failed' });
+const refundPayment   = async (id) => updatePayment(id, { payment_status: 'Refunded' });
+const cancelPayment   = async (id) => updatePayment(id, { payment_status: 'Cancelled' });
 
-// Fail payment
-const failPayment = async (id) => {
-    return await Payment.findByIdAndUpdate(
-        id,
-        { payment_status: 'Failed' },
-        { new: true }
-    );
-};
-
-// Refund payment
-const refundPayment = async (id) => {
-    return await Payment.findByIdAndUpdate(
-        id,
-        { payment_status: 'Refunded' },
-        { new: true }
-    );
-};
-
-// Cancel payment
-const cancelPayment = async (id) => {
-    return await Payment.findByIdAndUpdate(
-        id,
-        { payment_status: 'Cancelled' },
-        { new: true }
-    );
-};
-
-// Delete payment
 const deletePayment = async (id) => {
-    return await Payment.findByIdAndDelete(id);
+    const p = await getPaymentById(id);
+    if (!p) return null;
+    await db.query('DELETE FROM `payment` WHERE `payment_id` = ?', [id]);
+    return p;
 };
 
 module.exports = {
-    getAllPayments,
-    getPaymentById,
-    getPaymentsByBooking,
-    getPaymentsByUserProfile,
-    getPaymentsByStatus,
-    getPaymentsByMethod,
-    getTotalAmountByUser,
-    createPayment,
-    updatePayment,
-    completePayment,
-    failPayment,
-    refundPayment,
-    cancelPayment,
-    deletePayment
+    getAllPayments, getPaymentById, getPaymentsByBooking, getPaymentsByUserProfile,
+    getPaymentsByStatus, getPaymentsByMethod, getTotalAmountByUser,
+    createPayment, updatePayment, completePayment, failPayment, refundPayment,
+    cancelPayment, deletePayment,
 };

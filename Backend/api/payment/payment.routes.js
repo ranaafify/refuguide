@@ -115,7 +115,6 @@ router.post('/', async (req, res) => {
     try {
         const {
             booking_id,
-            step_id,
             user_id,
             payment_method,
             card_type,
@@ -127,7 +126,6 @@ router.post('/', async (req, res) => {
             payment_status
         } = req.body;
 
-        // Check required fields
         if (!booking_id || !user_id || !payment_method || !amount) {
             return res.status(400).json({
                 Status: 'Error',
@@ -135,22 +133,8 @@ router.post('/', async (req, res) => {
             });
         }
 
-        // Validate card fields if payment method is card
-        if (
-            payment_method === 'CreditCard' ||
-            payment_method === 'DebitCard'
-        ) {
-            if (!cardholder_name || !card_number || !expiry_date) {
-                return res.status(400).json({
-                    Status: 'Error',
-                    message: 'cardholder_name, card_number and expiry_date are required for card payments'
-                });
-            }
-        }
-
         const payment = await paymentServices.createPayment({
             booking_id,
-            step_id,
             user_id,
             payment_method,
             card_type,

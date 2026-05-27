@@ -1,36 +1,22 @@
-const mongoose = require('mongoose');
+const db = require('../../db');
 
-const notificationSchema = new mongoose.Schema(
-    {
-        message_body: {
-            type: String,
-            required: [true, 'Message body is required'],
-            trim: true
-        },
-
-        title: {
-            type: String,
-            required: [true, 'Title is required'],
-            trim: true
-        },
-
-        notification_status: {
-            type: String,
-            enum: ['Pending', 'Sent', 'Delivered', 'Read', 'Failed'],
-            default: 'Pending',
-            required: true
-        },
-
-        // Foreign Key → links to User
-        user_id: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'User',
-            required: [true, 'User ID is required']
-        }
-    },
-    {
-        timestamps: true // auto adds createdAt
+async function ensureNotificationTable() {
+    try {
+        await db.query(`
+            CREATE TABLE IF NOT EXISTS \`notification\` (
+                \`notification_id\` INT AUTO_INCREMENT PRIMARY KEY,
+                \`user_id\`         INT NULL,
+                \`message\`         TEXT NOT NULL,
+                \`is_read\`         TINYINT(1) DEFAULT 0,
+                \`created_at\`      DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        `);
+        console.log('  - notification table ready');
+    } catch (e) {
+        console.log('  - notification table setup:', e.message);
     }
-);
+}
 
-module.exports = mongoose.model('Notification', notificationSchema);
+ensureNotificationTable();
+
+module.exports = {};

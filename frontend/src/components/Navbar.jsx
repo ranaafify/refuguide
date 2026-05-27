@@ -1,13 +1,17 @@
 import { useState, useEffect, useRef } from "react";
+import { getNotifications, markNotificationRead, markAllNotificationsRead } from "../api";
 import "./Navbar.css";
 
 const LANG_LABELS = { en: "English", ar: "Arabic", es: "Español" };
 
-export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, onLogout, lang, onLangChange, t }) {
+export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, onLogout, lang, onLangChange, t, onOpenFeedback }) {
   const [scrolled, setScrolled] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
   const dropdownRef = useRef(null);
+  const notifRef = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -21,10 +25,38 @@ export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, on
         setDropdownOpen(false);
         setLangOpen(false);
       }
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setNotifOpen(false);
+      }
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  const profileId = user?.profile?.id;
+
+  useEffect(() => {
+    if (!profileId) return;
+    const fetchNotifs = () =>
+      getNotifications(profileId)
+        .then(res => setNotifications(res.data || []))
+        .catch(() => {});
+    fetchNotifs();
+    const interval = setInterval(fetchNotifs, 30000);
+    return () => clearInterval(interval);
+  }, [profileId]);
+
+  const unreadCount = notifications.filter(n => n.Status === "Unread").length;
+
+  const handleMarkRead = async (id) => {
+    await markNotificationRead(id).catch(() => {});
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, Status: "Read" } : n));
+  };
+
+  const handleMarkAllRead = async () => {
+    await markAllNotificationsRead(profileId).catch(() => {});
+    setNotifications(prev => prev.map(n => ({ ...n, Status: "Read" })));
+  };
 
   const links = [
     { key: "home", label: t.home },
@@ -62,6 +94,46 @@ export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, on
         </ul>
 
         <div className="nav-actions">
+          {user && (
+            <div className="notif-wrapper" ref={notifRef}>
+              <button className="notif-btn" onClick={() => { setNotifOpen(o => !o); setDropdownOpen(false); }}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                {unreadCount > 0 && <span className="notif-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+              </button>
+
+              {notifOpen && (
+                <div className="notif-dropdown">
+                  <div className="notif-header">
+                    <span>Notifications</span>
+                    {unreadCount > 0 && (
+                      <button className="notif-mark-all" onClick={handleMarkAllRead}>Mark all as read</button>
+                    )}
+                  </div>
+                  <div className="notif-list">
+                    {notifications.length === 0 ? (
+                      <div className="notif-empty">No notifications yet</div>
+                    ) : (
+                      notifications.map(n => (
+                        <div key={n.id} className={`notif-item ${n.Status === "Unread" ? "unread" : ""}`}>
+                          <div className="notif-msg">{n.message}</div>
+                          <div className="notif-meta">
+                            <span className="notif-time">{n.createdAt ? new Date(n.createdAt).toLocaleDateString() : ""}</span>
+                            {n.Status === "Unread" && (
+                              <button className="notif-read-btn" onClick={() => handleMarkRead(n.id)}>Mark read</button>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {user ? (
             <div className="profile-dropdown" ref={dropdownRef}>
               {/* Profile avatar button */}
@@ -104,6 +176,22 @@ export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, on
                     </div>
                   )}
 
+                  {/* My Profile */}
+                  <button className="profile-menu-item" onClick={() => goTo("profile")}>
+                    <span className="pm-icon">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                    </span>My Profile
+                  </button>
+
+
+
+
+
+                  {/* Feedback */}
+                  <button className="profile-menu-item" onClick={() => { setDropdownOpen(false); onOpenFeedback(); }}>
+                    <span className="pm-icon">💬</span>Give Feedback
+                  </button>
+
                   {/* Documents */}
                   <button className="profile-menu-item" onClick={() => goTo("documents")}>
                     <span className="pm-icon">📄</span>{t.myDocuments}
@@ -111,7 +199,7 @@ export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, on
 
                   {/* Change password */}
                   <button className="profile-menu-item" onClick={() => goTo("changepassword")}>
-                    <span className="pm-icon">🔒</span>{t.changePassword}
+                    <span className="pm-icon"><i className="fa-solid fa-lock"></i></span>{t.changePassword}
                   </button>
 
                   <div className="pm-divider" />
@@ -159,5 +247,6 @@ export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, on
         </div>
       )}
     </nav>
+
   );
 }

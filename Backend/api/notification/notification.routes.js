@@ -98,27 +98,13 @@ router.get('/count', async (req, res) => {
 // URL: POST http://localhost:5000/api/notification
 router.post('/', async (req, res) => {
     try {
-        const {
-            message_body,
-            title,
-            notification_status,
-            user_id
-        } = req.body;
+        const { message, user_id } = req.body;
 
-        // Check required fields
-        if (!message_body || !title || !user_id) {
-            return res.status(400).json({
-                Status: 'Error',
-                message: 'message_body, title and user_id are required'
-            });
+        if (!message) {
+            return res.status(400).json({ Status: 'Error', message: 'message is required' });
         }
 
-        const notification = await notificationServices.createNotification({
-            message_body,
-            title,
-            notification_status: notification_status || 'Unread',
-            user_id
-        });
+        const notification = await notificationServices.createNotification({ message, user_id });
 
         res.status(201).json({
             Status: 'OK',

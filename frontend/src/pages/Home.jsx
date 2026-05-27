@@ -8,12 +8,7 @@ export default function Home({ navigate, t }) {
     { number: "672,000+", label: t.statSudanese },
   ];
 
-  const services = [
-    { icon: "📄", title: t.svcDocTitle, desc: t.svcDocDesc, color: "#e8f4fd" },
-    { icon: "🏛️", title: t.svcUNHCRTitle, desc: t.svcUNHCRDesc, color: "#dbeafe" },
-    { icon: "📚", title: t.svcArabicTitle, desc: t.svcArabicDesc, color: "#eff6ff" },
-    { icon: "🏥", title: t.svcHealthTitle, desc: t.svcHealthDesc, color: "#e0f2fe" },
-  ];
+
 
   const testimonials = [
     { name: "Amira K.", country: t.t1Country, text: t.t1Text, avatar: "AK" },
@@ -78,7 +73,7 @@ export default function Home({ navigate, t }) {
           </div>
         </div>
         <div className="hero-scroll">
-          <div className="scroll-arrow">↓</div>
+        
         </div>
       </section>
 
@@ -96,27 +91,7 @@ export default function Home({ navigate, t }) {
         </div>
       </section>
 
-      {/* Services */}
-      <section className="section">
-        <div className="container">
-          <div className="section-header center">
-            <div className="section-tag">{t.whatWeOffer}</div>
-            <h2 className="section-title">{t.servicesSectionTitle}</h2>
-            <div className="divider center"></div>
-            <p className="section-subtitle">{t.servicesSectionDesc}</p>
-          </div>
-          <div className="grid-3">
-            {services.map((s, i) => (
-              <div className="card service-card" key={i} style={{ "--card-bg": s.color }}>
-                <div style={{ fontSize: "36px", marginBottom: "12px" }}>{s.icon}</div>
-                <h3 className="card-title">{s.title}</h3>
-                <p className="card-text">{s.desc}</p>
-                <button className="service-link" onClick={() => navigate("services")}>{t.learnMore}</button>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+
 
       {/* How It Works */}
       <section className="section section-alt how-section">

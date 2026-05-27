@@ -62,13 +62,10 @@ export default function AdminLogin({ onAdminLogin, navigateMain }) {
             </div>
             <button
               type="submit" disabled={loading}
-              style={{ padding: "12px", background: loading ? "#1a3a5c" : "#1a3a5c", color: "#fff", border: "none", borderRadius: "8px", fontSize: "15px", fontWeight: 600, cursor: loading ? "not-allowed" : "pointer", marginTop: "4px" }}
-              onMouseEnter={e => e.currentTarget.style.background = "#"}
-              onMouseLeave={e => e.currentTarget.style.background = "#395e85"}
+              style={{ padding: "12px", background: loading ? "#395e85" : "#395e85", color: "#fff", border: "none", borderRadius: "8px", fontSize: "15px", fontWeight: 600, cursor: loading ? "not-allowed" : "pointer", marginTop: "4px" }}
+         
             >
-              Admin Dashboard
-
-              {loading ? "Verifying..." : "Sign In to Dashboard"}
+              Signin To Admin Dashboard
             </button>
           </form>
         </div>

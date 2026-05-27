@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { createPayment, createBooking } from "../api";
+import { createPayment, createBooking, createAppointment } from "../api";
 
 const CARD_TYPES = ["Visa", "mastercard", "Meeza"];
 const SERVICE_FEE = "300";
 
 export default function PaymentForm({ user, booking, navigate, t }) {
-  const userId = user?.user_id || user?._id;
+  const userId = Number(user?.user_id || user?._id);
 
   const [method, setMethod] = useState("bank");
   const [form, setForm] = useState({ card_type: "", cardholder_name: "", card_number: "", expiry_date: "", cvv: "" });
@@ -38,7 +38,9 @@ export default function PaymentForm({ user, booking, navigate, t }) {
         purpose: booking.purpose,
         user_id: userId,
       });
-      const bookingId = bookingRes.data?.booking_id || bookingRes.data?._id;
+      const bookingId = Number(bookingRes.data?.booking_id || bookingRes.data?._id);
+
+      await createAppointment({ booking_id: bookingId });
 
       await createPayment({
         booking_id: bookingId,

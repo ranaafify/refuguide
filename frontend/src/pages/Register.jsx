@@ -41,15 +41,7 @@ export default function Register({ navigate, t }) {
 
   return (
     <div className="auth-page" style={{ position: "relative" }}>
-      {/* Admin Dashboard button */}
-      <button
-        onClick={() => navigate("adminlogin")}
-        style={{ position: "absolute", top: "82px", left: "20px", zIndex: 1001, display: "flex", alignItems: "center", gap: "7px", padding: "9px 18px", background: "#fff", color: "#1a3a5c", border: "none", borderRadius: "8px", fontSize: "13px", cursor: "pointer", fontWeight: 700, boxShadow: "0 2px 12px rgba(0,0,0,0.18)" }}
-        onMouseEnter={e => e.currentTarget.style.background = "#f0f4ff"}
-        onMouseLeave={e => e.currentTarget.style.background = "#fff"}
-      >
-        🛡️ Admin Dashboard
-      </button>
+
       <div className="auth-left">
         <div className="auth-left-content">
           <div className="auth-brand" onClick={() => navigate("home")}>
@@ -94,11 +86,11 @@ export default function Register({ navigate, t }) {
             <div className="form-row">
               <div className="form-group">
                 <label>{t.fullNameLabel} *</label>
-                <input required type="text" placeholder={t.fullNameLabel} value={form.name} onChange={e => setForm({...form, name: e.target.value})} />
+                <input required type="text" placeholder={t.fullNameLabel} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
               </div>
               <div className="form-group">
                 <label>{t.nationality} *</label>
-                <select required value={form.nationality} onChange={e => setForm({...form, nationality: e.target.value})}>
+                <select required value={form.nationality} onChange={e => setForm({ ...form, nationality: e.target.value })}>
                   <option value="">{t.selectCountry}</option>
                   <option value="Syria">Syria</option>
                   <option value="Eritrea">Eritrea</option>
@@ -109,29 +101,29 @@ export default function Register({ navigate, t }) {
 
             <div className="form-group">
               <label>{t.emailAddr} *</label>
-              <input required type="email" placeholder="your@email.com" value={form.email} onChange={e => setForm({...form, email: e.target.value})} />
+              <input required type="email" placeholder="your@email.com" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
             </div>
             <div className="form-group">
               <label>{t.phoneLabel2}</label>
-              <input type="tel" placeholder="+20 ..." value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} />
+              <input type="tel" placeholder="+20 ..." value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
             </div>
             <div className="form-group">
               <label>{t.addressLabel2}</label>
-              <input type="text" placeholder={t.addressPlaceholder} value={form.address} onChange={e => setForm({...form, address: e.target.value})} />
+              <input type="text" placeholder={t.addressPlaceholder} value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} />
             </div>
 
             <div className="form-row">
               <div className="form-group">
                 <label>{t.passwordLabel} *</label>
-                <input required type="password" placeholder={t.atLeast8} value={form.password} onChange={e => setForm({...form, password: e.target.value})} />
+                <input required type="password" placeholder={t.atLeast8} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
               </div>
               <div className="form-group">
                 <label>{t.confirmPwdLabel} *</label>
-                <input required type="password" placeholder={t.repeatPwd} value={form.confirm} onChange={e => setForm({...form, confirm: e.target.value})} />
+                <input required type="password" placeholder={t.repeatPwd} value={form.confirm} onChange={e => setForm({ ...form, confirm: e.target.value })} />
               </div>
             </div>
             <label className="checkbox-label">
-              <input type="checkbox" required checked={form.agree} onChange={e => setForm({...form, agree: e.target.checked})} />
+              <input type="checkbox" required checked={form.agree} onChange={e => setForm({ ...form, agree: e.target.checked })} />
               <span>{t.agreeTerms} <a href="#">{t.termsOfService}</a> {t.and} <a href="#">{t.privacyPolicy}</a></span>
             </label>
             <button type="submit" className="btn-primary auth-btn" disabled={loading}>

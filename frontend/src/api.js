@@ -80,6 +80,13 @@ export async function adminDelete(entity, id) {
     return apiFetch(`/${entity}?id=${id}`, { method: 'DELETE' });
 }
 
+export async function createAppointment({ booking_id, agency_id, ScheduledStartTime, ScheduledEndTime, location, Status }) {
+    return apiFetch('/appointment', {
+        method: 'POST',
+        body: JSON.stringify({ booking_id, agency_id: agency_id || null, ScheduledStartTime: ScheduledStartTime || null, ScheduledEndTime: ScheduledEndTime || null, location: location || null, Status: Status || 'scheduled' })
+    });
+}
+
 export async function createPayment({ booking_id, user_id, payment_method, card_type, cardholder_name, card_number, expiry_date, amount }) {
     return apiFetch('/payment', {
         method: 'POST',
@@ -101,6 +108,62 @@ export async function submitStory({ name, nationality, story, user_id }) {
 
 export async function getAllStories() {
     return apiFetch('/story');
+}
+
+export async function getEmployees() {
+    return apiFetch('/translator/employees');
+}
+
+export async function requestTranslator({ user_id, employee_user_id, full_name, phone_number, language_needed, appointment_date, appointment_location, notes }) {
+    return apiFetch('/translator', {
+        method: 'POST',
+        body: JSON.stringify({ user_id, employee_user_id, full_name, phone_number, language_needed, appointment_date, appointment_location, notes })
+    });
+}
+
+export async function getRequestsByEmployee(employeeId) {
+    return apiFetch(`/translator/employee?id=${employeeId}`);
+}
+
+export async function updateTranslatorRequest(requestId, data) {
+    return apiFetch(`/translator/${requestId}`, {
+        method: 'PUT',
+        body: JSON.stringify(data)
+    });
+}
+
+export async function submitFeedback({ user_id, rating, comments }) {
+    return apiFetch('/feedback', {
+        method: 'POST',
+        body: JSON.stringify({ user_id, rating, comments })
+    });
+}
+
+export async function getUserProfile(userId) {
+    return apiFetch(`/userprofile/user?id=${userId}`);
+}
+
+export async function updateUserProfile(profileId, data) {
+    return apiFetch(`/userprofile/${profileId}`, {
+        method: 'PUT',
+        body: JSON.stringify(data)
+    });
+}
+
+export async function getNotifications(profileId) {
+    return apiFetch(`/notification/user?id=${profileId}`);
+}
+
+export async function getUnreadNotificationCount(profileId) {
+    return apiFetch(`/notification/count?id=${profileId}`);
+}
+
+export async function markNotificationRead(notificationId) {
+    return apiFetch(`/notification/read/${notificationId}`, { method: 'PUT' });
+}
+
+export async function markAllNotificationsRead(profileId) {
+    return apiFetch(`/notification/readall?id=${profileId}`, { method: 'PUT' });
 }
 
 export async function sendContactMessage({ name, email, phone, service, message }) {

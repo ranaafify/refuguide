@@ -11,7 +11,11 @@ function mapProfile(profile) {
         profile_picture: profile.ProfilePicture || null,
         user_location: profile.user_Location || null,
         user_id: profile.user_id,
-        language_id: profile.language_id
+        language_id: profile.language_id,
+        nationality: profile.nationality || null,
+        status: profile.status || null,
+        specialty_language: profile.specialty_language || null,
+        language_list_id: profile.language_list_id || null,
     };
 }
 
@@ -81,6 +85,22 @@ const updateProfile = async (id, data) => {
     if (data.language_id !== undefined) {
         fields.push('`language_id` = ?');
         values.push(data.language_id);
+    }
+    if (data.nationality !== undefined) {
+        fields.push('`nationality` = ?');
+        values.push(data.nationality);
+    }
+    if (data.status !== undefined) {
+        fields.push('`status` = ?');
+        values.push(data.status);
+    }
+    if (data.specialty_language !== undefined) {
+        fields.push('`specialty_language` = ?');
+        values.push(data.specialty_language);
+    }
+    if (data.language_list_id !== undefined) {
+        fields.push('`language_list_id` = ?');
+        values.push(data.language_list_id);
     }
 
     if (fields.length === 0) {

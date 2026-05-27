@@ -4,10 +4,10 @@ import { createDonor } from "../api";
 import refuguideVideo from "../assets/refuguide video .mp4";
 
 const causes = [
-  { id: "docs", icon: "📄", title: "Document Processing", desc: "Help refugees complete vital paperwork — asylum forms, residence permits, and legal documents.", goal: 15000, raised: 9800 },
-  { id: "health", icon: "🏥", title: "Healthcare Access", desc: "Fund medical referrals and subsidized treatments for refugees and their families.", goal: 25000, raised: 18400 },
-  { id: "edu", icon: "📚", title: "Language Education", desc: "Support free Arabic language courses with certified instructors for refugee communities.", goal: 10000, raised: 6200 },
-  { id: "unhcr", icon: "🏛️", title: "UNHCR Support", desc: "Help cover UNHCR appointment fees and administrative costs for new arrivals.", goal: 8000, raised: 5100 },
+  { id: "docs", icon: "📄", title: "Document Processing", desc: "Help refugees complete vital paperwork residence permits, and legal documents." },
+  { id: "health", icon: "🏥", title: "Healthcare Access", desc: "Fund medical referrals and subsidized treatments for refugees and their families." },
+  { id: "edu", icon: "📚", title: "Language Education", desc: "Support free Arabic language courses with certified instructors for refugee communities." },
+  { id: "unhcr", icon: "🏛️", title: "UNHCR Support", desc: "Help cover UNHCR appointment fees and administrative costs for new arrivals." },
 ];
 
 const amounts = [10, 25, 50, 100, 250];
@@ -52,7 +52,7 @@ export default function Donate({ navigate }) {
         <div className="donate-success">
           <div className="success-icon">💙</div>
           <h2>Thank You for Your Support!</h2>
-          <p>Your donation of <strong>${finalAmount}</strong> to <strong>{cause.title}</strong> will make a real difference in the lives of refugees.</p>
+          <p>Your donation of <strong>EGP{finalAmount}</strong> to <strong>{cause.title}</strong> will make a real difference in the lives of refugees.</p>
           <div className="success-actions">
             <button className="btn-primary" onClick={() => { setStep("form"); setCustom(""); setAmount(25); }}>Donate Again</button>
             <button className="btn-outline" onClick={() => navigate("home")}>Back to Home</button>
@@ -111,12 +111,9 @@ export default function Donate({ navigate }) {
                     <div className="cause-name">{c.title}</div>
                     <div className="cause-desc">{c.desc}</div>
                     <div className="cause-progress-wrap">
-                      <div className="cause-progress-bar">
-                        <div className="cause-progress-fill" style={{ width: `${pct}%` }}></div>
-                      </div>
+                      
                       <div className="cause-progress-labels">
-                        <span className="cause-raised">${c.raised.toLocaleString()} raised</span>
-                        <span className="cause-goal">Goal: ${c.goal.toLocaleString()}</span>
+                
                       </div>
                     </div>
                   </div>
@@ -139,13 +136,13 @@ export default function Donate({ navigate }) {
                     className={`amount-btn ${amount === a && !custom ? "active" : ""}`}
                     onClick={() => { setAmount(a); setCustom(""); }}
                   >
-                    ${a}
+                    EGP{a}
                   </button>
                 ))}
               </div>
 
               <div className="custom-amount">
-                <span className="custom-prefix">$</span>
+                <span className="custom-prefix">EGP</span>
                 <input
                   type="number"
                   min="1"
@@ -185,7 +182,7 @@ export default function Donate({ navigate }) {
               </button>
             </form>
 
-            <p className="donate-secure">🔒 Secure & encrypted payment. 100% goes to refugees.</p>
+            <p className="donate-secure"> Secure & encrypted payment. 100% goes to refugees.</p>
           </div>
         </div>
       </section>

@@ -23,15 +23,7 @@ export default function Login({ navigate, onLogin, t }) {
 
   return (
     <div className="auth-page" style={{ position: "relative" }}>
-      {/* Admin Dashboard button */}
-      <button
-        onClick={() => navigate("adminlogin")}
-        style={{ position: "absolute", top: "82px", left: "20px", zIndex: 1001, display: "flex", alignItems: "center", gap: "7px", padding: "9px 18px", background: "#1a3a5c", color: "#fff", border: "none", borderRadius: "8px", fontSize: "13px", cursor: "pointer", fontWeight: 700, boxShadow: "0 2px 12px rgba(0,0,0,0.18)" }}
-        onMouseEnter={e => e.currentTarget.style.background = "#395e85"}
-        onMouseLeave={e => e.currentTarget.style.background = "#395e85"}
-      >
-        Admin Dashboard
-      </button>
+
       <div className="auth-left">
         <div className="auth-left-content">
           <div className="auth-brand" onClick={() => navigate("home")}>

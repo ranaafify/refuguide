@@ -104,10 +104,10 @@ router.post('/', async (req, res) => {
         } = req.body;
 
         // Check required fields
-        if (!user_id || !rating || !comments) {
+        if (!rating || !comments) {
             return res.status(400).json({
                 Status: 'Error',
-                message: 'user_id, rating and comments are required'
+                message: 'rating and comments are required'
             });
         }
 

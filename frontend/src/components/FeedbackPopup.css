@@ -1,0 +1,171 @@
+/* Overlay */
+.fb-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 20, 50, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+
+/* Modal */
+.fb-modal {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(10, 30, 80, 0.25);
+  padding: 36px 36px 32px;
+  width: 100%;
+  max-width: 460px;
+  position: relative;
+  animation: fb-pop 0.22s ease;
+}
+
+@keyframes fb-pop {
+  from { opacity: 0; transform: scale(0.92) translateY(16px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.fb-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  color: #aaa;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: color 0.15s, background 0.15s;
+}
+.fb-close:hover { color: #333; background: #f0f0f0; }
+
+/* Header */
+.fb-header { text-align: center; margin-bottom: 24px; }
+.fb-header-icon { font-size: 2.2rem; margin-bottom: 8px; }
+.fb-header h2 { font-size: 1.35rem; font-weight: 700; color: #1a3a5c; margin: 0 0 6px; }
+.fb-header p  { font-size: 0.9rem; color: #64748b; margin: 0; }
+
+/* Stars */
+.fb-stars-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 22px;
+  gap: 8px;
+}
+.fb-stars { display: flex; gap: 6px; }
+.fb-star {
+  background: none;
+  border: none;
+  font-size: 2.4rem;
+  color: #d1d5db;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+  transition: color 0.12s, transform 0.12s;
+}
+.fb-star:hover       { transform: scale(1.15); }
+.fb-star-filled      { color: #f59e0b; }
+
+.fb-rating-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #f59e0b;
+  min-height: 20px;
+}
+
+/* Field */
+.fb-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.fb-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #444;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.fb-textarea {
+  padding: 10px 14px;
+  border: 1.5px solid #d0d8ea;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  outline: none;
+  resize: vertical;
+  min-height: 100px;
+  transition: border-color 0.2s;
+  color: #222;
+}
+.fb-textarea:focus { border-color: #1e468c; }
+
+/* Error */
+.fb-error {
+  background: #fff0f0;
+  color: #c0392b;
+  border: 1px solid #f5c6c6;
+  border-radius: 8px;
+  padding: 9px 13px;
+  font-size: 0.88rem;
+  margin-bottom: 14px;
+}
+
+/* Button */
+.fb-btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, #1a3a5c, #2563eb);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+}
+.fb-btn-primary:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+.fb-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Success */
+.fb-success {
+  text-align: center;
+  padding: 12px 0 4px;
+}
+.fb-success-icon { font-size: 3rem; margin-bottom: 14px; }
+.fb-success h3   { font-size: 1.25rem; font-weight: 700; color: #1a3a5c; margin: 0 0 10px; }
+.fb-success p    { color: #64748b; font-size: 0.95rem; margin: 0 0 24px; line-height: 1.6; }
+
+/* Floating trigger button */
+.fb-float-btn {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  background: linear-gradient(135deg, #1a3a5c, #2563eb);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  padding: 12px 22px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(37, 99, 235, 0.4);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 1000;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.fb-float-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 32px rgba(37, 99, 235, 0.5);
+}
+
+@media (max-width: 480px) {
+  .fb-modal { padding: 28px 20px 24px; }
+  .fb-star  { font-size: 2rem; }
+  .fb-float-btn span.fb-float-label { display: none; }
+  .fb-float-btn { padding: 14px; border-radius: 50%; }
+}

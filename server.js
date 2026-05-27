@@ -10,6 +10,13 @@ app.use(express.json())
 
 // Initialize MySQL Pool
 const db = require('./Backend/db')
+require('./Backend/api/payment/payment.model')
+require('./Backend/api/notification/notification.model')
+require('./Backend/api/userprofile/userprofile.model')
+require('./Backend/api/story/story.model')
+require('./Backend/api/translator/translator.model')
+require('./Backend/api/language/language_mysql.model')
+require('./Backend/api/feedback/feedback_mysql.model')
 
 
 app.get('/', (req, res) => {
@@ -35,6 +42,8 @@ const backupRouter = require('./Backend/api/backup/backup.routes');
 const agencyRouter = require('./Backend/api/agency/agency.routes');
 const donorRouter = require('./Backend/api/donor/donor.routes');
 const storyRouter = require('./Backend/api/story/story.routes');
+const translatorRouter = require('./Backend/api/translator/translator.routes');
+const languageMysqlRouter = require('./Backend/api/language/language_mysql.routes');
 
 
 app.use('/api/user', userRouter);
@@ -55,6 +64,8 @@ app.use('/api/backup', backupRouter);
 app.use('/api/agency', agencyRouter);
 app.use('/api/donor', donorRouter);
 app.use('/api/story', storyRouter);
+app.use('/api/translator', translatorRouter);
+app.use('/api/language', languageMysqlRouter);
 
 // Set - Content("Backend/api/user/user.routes.js"); $template
 // Set - Content("Backend/api/userprofile/userprofile.routes.js"); $template

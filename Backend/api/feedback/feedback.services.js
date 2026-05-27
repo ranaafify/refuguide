@@ -2,7 +2,7 @@ const db = require('../../db');
 
 function mapFeedback(r) {
     if (!r) return null;
-    return { feedback_id: r.feedback_id, _id: r.feedback_id, user_id: r.user_id, rating: r.rating, comments: r.comments, createdAt: r.created_at };
+    return { feedback_id: r.feedback_id, _id: r.feedback_id, user_id: r.user_id, rating: r.rating, comments: r.comments, created_at: r.created_at };
 }
 
 const getAllFeedBacks = async () => {
@@ -32,8 +32,8 @@ const getRatingBreakdown = async () => {
 };
 const createFeedBack = async (data) => {
     const [result] = await db.query(
-        'INSERT INTO `feedback` (`user_id`, `rating`, `comments`, `created_at`) VALUES (?, ?, ?, ?)',
-        [data.user_id || null, data.rating, data.comments, new Date()]
+        'INSERT INTO `feedback` (`user_id`, `rating`, `comments`, `created_at`) VALUES (?, ?, ?, NOW())',
+        [data.user_id || null, data.rating, data.comments]
     );
     return getFeedBackById(result.insertId);
 };

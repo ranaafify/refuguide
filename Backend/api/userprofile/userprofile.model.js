@@ -1,60 +1,20 @@
-const mongoose = require('mongoose');
+const db = require('../../db');
 
-const userProfileSchema = new mongoose.Schema(
-    {
-        first_name: {
-            type: String,
-            required: [true, 'First name is required'],
-            trim: true
-        },
+async function ensureUserProfileColumns() {
+    try {
+        await db.query(`ALTER TABLE \`userprofile\` ADD COLUMN \`nationality\` VARCHAR(100) NULL`);
+        console.log('  - added nationality column to userprofile');
+    } catch (e) {}
+    try {
+        await db.query(`ALTER TABLE \`userprofile\` ADD COLUMN \`status\` VARCHAR(50) NULL DEFAULT 'active'`);
+        console.log('  - added status column to userprofile');
+    } catch (e) {}
+    try {
+        await db.query(`ALTER TABLE \`userprofile\` ADD COLUMN \`specialty_language\` VARCHAR(100) NULL`);
+        console.log('  - added specialty_language column to userprofile');
+    } catch (e) {}
+}
 
-        last_name: {
-            type: String,
-            required: [true, 'Last name is required'],
-            trim: true
-        },
+ensureUserProfileColumns();
 
-        phone_number: {
-            type: String,
-            trim: true,
-            default: null
-        },
-
-        profile_picture: {
-            type: String,
-            default: null
-        },
-
-        user_location: {
-            type: String,
-            trim: true,
-            default: null
-        },
-
-        // Foreign Key → links to User
-        user_id: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'User',
-            required: [true, 'User ID is required']
-        },
-
-        // Foreign Key → links to Language
-        language_id: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'Language',
-            default: null
-        }
-    },
-    {
-        timestamps: true
-    }
-);
-
-// Hide password when sending data
-userProfileSchema.methods.toJSON = function () {
-    const profile = this.toObject();
-    delete profile.password;
-    return profile;
-};
-
-module.exports = mongoose.model('UserProfile', userProfileSchema);
+module.exports = {};

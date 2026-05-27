@@ -12,50 +12,42 @@ const ENTITIES = [
     addFields: [
       { name: "email", label: "Email", type: "email", required: true },
       { name: "password", label: "Password", type: "password", required: true },
-      { name: "RoleType", label: "Role", type: "select", options: ["refugee", "donor", "employee", "admin"], required: true },
+      { name: "RoleType", label: "Role", type: "select", options: ["employee"], required: true },
       { name: "AccountStatus", label: "Status", type: "select", options: ["active", "pending verification", "suspended"] },
     ],
     editFields: [
-      { name: "email", label: "Email", type: "email" },
-      { name: "RoleType", label: "Role", type: "select", options: ["refugee", "donor", "employee", "admin"] },
       { name: "AccountStatus", label: "Status", type: "select", options: ["active", "pending verification", "suspended"] },
+    ],
+  },
+  {
+    key: "userprofile", label: "User Profiles", icon: "🪪", color: "#8b5cf6", bg: "#f5f3ff",
+    pkField: "_id",
+    noAdd: true,
+    columns: ["_id", "first_name", "last_name", "phone_number", "user_location", "specialty_language", "status", "user_id"],
+    colLabels: { _id: "ID", first_name: "First Name", last_name: "Last Name", phone_number: "Phone", user_location: "Location", specialty_language: "Language", status: "Status", user_id: "User ID" },
+    addFields: [],
+    editFields: [
+      { name: "status", label: "Status", type: "select", options: ["active", "inactive", "suspended"] },
+      { name: "specialty_language", label: "Specialty Language", type: "select", options: ["", "Arabic", "English", "French", "Amharic", "Tigrinya", "Somali", "Swahili", "Hausa", "Oromo", "Sudanese Arabic", "Darija (Moroccan Arabic)", "Turkish", "Farsi", "Urdu", "Other"] },
     ],
   },
   {
     key: "booking", label: "Bookings", icon: "📅", color: "#22c55e", bg: "#f0fdf4",
     pkField: "booking_id",
+    noAdd: true,
     columns: ["booking_id", "booking_date", "booking_status", "purpose", "user_id"],
     colLabels: { booking_id: "ID", booking_date: "Date", booking_status: "Status", purpose: "Purpose", user_id: "User ID" },
-    addFields: [
-      { name: "booking_date", label: "Date", type: "date", required: true },
-      { name: "booking_status", label: "Status", type: "select", options: ["pending", "confirmed", "cancelled"] },
-      { name: "purpose", label: "Purpose", type: "text" },
-      { name: "user_id", label: "User ID", type: "number" },
-    ],
+    addFields: [],
     editFields: [
-      { name: "booking_date", label: "Date", type: "date" },
       { name: "booking_status", label: "Status", type: "select", options: ["pending", "confirmed", "cancelled"] },
-      { name: "purpose", label: "Purpose", type: "text" },
     ],
   },
-  {
-    key: "document", label: "Documents", icon: "📄", color: "#f97316", bg: "#fff7ed",
-    pkField: "document_id",
-    columns: ["document_id", "profile_id", "document_type", "Status", "upload_at"],
-    colLabels: { document_id: "ID", profile_id: "Profile ID", document_type: "Type", Status: "Status", upload_at: "Uploaded" },
-    addFields: [
-      { name: "profile_id", label: "Profile ID", type: "number", required: true },
-      { name: "document_type", label: "Document Type", type: "select", options: ["Passport", "ID Card", "UNHCR Card", "Residence Permit", "Birth Certificate", "Other"] },
-      { name: "Status", label: "Status", type: "select", options: ["Pending", "Approved", "Rejected"] },
-    ],
-    editFields: [
-      { name: "document_type", label: "Document Type", type: "select", options: ["Passport", "ID Card", "UNHCR Card", "Residence Permit", "Birth Certificate", "Other"] },
-      { name: "Status", label: "Status", type: "select", options: ["Pending", "Approved", "Rejected"] },
-    ],
-  },
+
+
   {
     key: "feedback", label: "Feedback", icon: "💬", color: "#a855f7", bg: "#faf5ff",
     pkField: "feedback_id",
+    noAdd: true, noEdit: true, noDelete: true,
     columns: ["feedback_id", "user_id", "rating", "comments", "created_at"],
     colLabels: { feedback_id: "ID", user_id: "User ID", rating: "Rating", comments: "Comments", created_at: "Date" },
     addFields: [
@@ -69,7 +61,19 @@ const ENTITIES = [
     ],
   },
   {
-    key: "donor", label: "Payments", icon: "💳", color: "#14b8a6", bg: "#f0fdfa",
+    key: "payment", label: "Payments", icon: "💳", color: "#14b8a6", bg: "#f0fdfa",
+    pkField: "payment_id",
+    noAdd: true, noEdit: true, noDelete: true,
+    columns: ["payment_id", "booking_id", "user_id", "payment_method", "amount", "payment_status", "payment_date"],
+    colLabels: { payment_id: "ID", booking_id: "Booking", user_id: "User", payment_method: "Method", amount: "Amount", payment_status: "Status", payment_date: "Date" },
+    addFields: [],
+    editFields: [
+      { name: "payment_status", label: "Status", type: "select", options: ["Pending", "Processing", "Completed", "Failed"] },
+    ],
+  },
+  {
+    key: "donor", label: "Donations", icon: "🤲", color: "#0d9488", bg: "#f0fdfa",
+    noAdd: true, noEdit: true, noDelete: true,
     pkField: "donor_id",
     columns: ["donor_id", "donor_name", "cardholder_name", "amount", "cause"],
     colLabels: { donor_id: "ID", donor_name: "Donor", cardholder_name: "Card Holder", amount: "Amount", cause: "Cause" },
@@ -105,17 +109,21 @@ const ENTITIES = [
   {
     key: "support", label: "Support", icon: "🆘", color: "#ef4444", bg: "#fef2f2",
     pkField: "support_id",
-    columns: ["support_id", "subject", "status", "submission_date"],
-    colLabels: { support_id: "ID", subject: "Subject", status: "Status", submission_date: "Date" },
-    addFields: [
-      { name: "subject", label: "Subject", type: "text", required: true },
-      { name: "description", label: "Description", type: "textarea" },
-      { name: "status", label: "Status", type: "select", options: ["pending", "in progress", "resolved"] },
-    ],
+    noAdd: true, noEdit: true,
+    columns: ["support_id", "subject", "description", "submission_date"],
+    colLabels: { support_id: "ID", subject: "Subject", description: "Description", submission_date: "Date" },
+    addFields: [],
+    editFields: [],
+  },
+  {
+    key: "translator", label: "Translator Requests", icon: "🌐", color: "#0891b2", bg: "#ecfeff",
+    pkField: "request_id",
+    noAdd: true,
+    columns: ["request_id", "full_name", "language_needed", "appointment_date", "appointment_location", "status"],
+    colLabels: { request_id: "ID", full_name: "Requester", language_needed: "Language", appointment_date: "Date", appointment_location: "Location", status: "Status" },
+    addFields: [],
     editFields: [
-      { name: "subject", label: "Subject", type: "text" },
-      { name: "description", label: "Description", type: "textarea" },
-      { name: "status", label: "Status", type: "select", options: ["pending", "in progress", "resolved"] },
+      { name: "status", label: "Status", type: "select", options: ["Pending", "Confirmed", "Completed", "Cancelled"] },
     ],
   },
   {
@@ -137,26 +145,7 @@ const ENTITIES = [
       { name: "agency_ph_num", label: "Phone", type: "tel" },
     ],
   },
-  {
-    key: "appointment", label: "Appointments", icon: "🗓️", color: "#0ea5e9", bg: "#f0f9ff",
-    pkField: "appointment_id",
-    columns: ["appointment_id", "agency_id", "booking_id", "ScheduledStartTime", "location", "Status"],
-    colLabels: { appointment_id: "ID", agency_id: "Agency", booking_id: "Booking", ScheduledStartTime: "Start", location: "Location", Status: "Status" },
-    addFields: [
-      { name: "agency_id", label: "Agency ID", type: "number", required: true },
-      { name: "booking_id", label: "Booking ID", type: "number", required: true },
-      { name: "ScheduledStartTime", label: "Start Time", type: "datetime-local" },
-      { name: "ScheduledEndTime", label: "End Time", type: "datetime-local" },
-      { name: "location", label: "Location", type: "text" },
-      { name: "Status", label: "Status", type: "select", options: ["scheduled", "completed", "cancelled"] },
-    ],
-    editFields: [
-      { name: "ScheduledStartTime", label: "Start Time", type: "datetime-local" },
-      { name: "ScheduledEndTime", label: "End Time", type: "datetime-local" },
-      { name: "location", label: "Location", type: "text" },
-      { name: "Status", label: "Status", type: "select", options: ["scheduled", "completed", "cancelled"] },
-    ],
-  },
+ 
 ];
 
 const STATUS_BG = { active: "#dcfce7", "pending verification": "#fef9c3", suspended: "#fee2e2", pending: "#fef9c3", confirmed: "#dcfce7", cancelled: "#fee2e2", Approved: "#dcfce7", Rejected: "#fee2e2", Pending: "#fef9c3", scheduled: "#dbeafe", completed: "#dcfce7", resolved: "#dcfce7", "in progress": "#fef9c3" };
@@ -164,6 +153,8 @@ const STATUS_FG = { active: "#166534", "pending verification": "#854d0e", suspen
 
 function CellValue({ col, value }) {
   if (value === null || value === undefined || value === "") return <span style={{ color: "#94a3b8" }}>—</span>;
+  if (col === "profile_picture")
+    return <img src={value} alt="pic" style={{ width: "32px", height: "32px", borderRadius: "50%", objectFit: "cover", border: "1px solid #e2e8f0" }} onError={e => { e.currentTarget.style.display = "none"; }} />;
   if (["Status", "status", "booking_status", "AccountStatus"].includes(col))
     return <span style={{ background: STATUS_BG[value] || "#f1f5f9", color: STATUS_FG[value] || "#1e293b", padding: "3px 10px", borderRadius: "20px", fontSize: "12px", fontWeight: 600 }}>{value}</span>;
   if (["upload_at", "created_at", "submission_date", "booking_date"].includes(col)) {
@@ -247,6 +238,26 @@ export default function AdminDashboard({ adminUser, onAdminLogout }) {
   const [search, setSearch] = useState("");
 
   const entity = ENTITIES.find(e => e.key === activeKey);
+
+  const isSuperAdmin = adminUser?.email === "admin@gmail.com";
+
+  const resolvedEntity = (() => {
+    if (!entity || entity.key !== "user") return entity;
+    return {
+      ...entity,
+      addFields: [
+        { name: "email", label: "Email", type: "email", required: true },
+        { name: "password", label: "Password", type: "password", required: true },
+        { name: "RoleType", label: "Role", type: "select",
+          options: isSuperAdmin ? ["employee", "admin"] : ["employee"],
+          required: true },
+        { name: "AccountStatus", label: "Status", type: "select", options: ["active", "pending verification", "suspended"] },
+      ],
+      editFields: [
+        { name: "AccountStatus", label: "Status", type: "select", options: ["active", "pending verification", "suspended"] },
+      ],
+    };
+  })();
 
   const loadData = useCallback(async () => {
     if (!activeKey) return;
@@ -392,10 +403,12 @@ export default function AdminDashboard({ adminUser, onAdminLogout }) {
               </div>
               <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search…"
                 style={{ padding: "8px 14px", background: "#f8fafc", border: "1.5px solid #e2e8f0", borderRadius: "8px", fontSize: "13px", width: "180px", outline: "none", color: "#1e293b" }} />
-              <button onClick={() => setModal({ mode: "add" })}
-                style={{ padding: "9px 18px", background: entity.color, color: "#fff", border: "none", borderRadius: "8px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
-                + Add New
-              </button>
+              {!entity.noAdd && (
+                <button onClick={() => setModal({ mode: "add" })}
+                  style={{ padding: "9px 18px", background: entity.color, color: "#fff", border: "none", borderRadius: "8px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
+                  + Add New
+                </button>
+              )}
               <button onClick={loadData} title="Refresh"
                 style={{ padding: "9px 12px", background: "#f1f5f9", color: "#64748b", border: "none", borderRadius: "8px", fontSize: "16px", cursor: "pointer" }}>↻</button>
             </div>
@@ -433,14 +446,18 @@ export default function AdminDashboard({ adminUser, onAdminLogout }) {
                                 </td>
                               ))}
                               <td style={{ padding: "13px 16px", textAlign: "right", whiteSpace: "nowrap" }}>
-                                <button onClick={() => setModal({ mode: "edit", row })}
-                                  style={{ padding: "5px 14px", background: "#eff6ff", color: "#1d4ed8", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer", marginRight: "6px" }}>
-                                  Edit
-                                </button>
-                                <button onClick={() => handleDelete(row)}
-                                  style={{ padding: "5px 14px", background: "#fef2f2", color: "#dc2626", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
-                                  Delete
-                                </button>
+                                {!entity.noEdit && (
+                                  <button onClick={() => setModal({ mode: "edit", row })}
+                                    style={{ padding: "5px 14px", background: "#eff6ff", color: "#1d4ed8", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer", marginRight: "6px" }}>
+                                    Edit
+                                  </button>
+                                )}
+                                {!entity.noDelete && (activeKey !== "user" || isSuperAdmin) && (
+                                  <button onClick={() => handleDelete(row)}
+                                    style={{ padding: "5px 14px", background: "#fef2f2", color: "#dc2626", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+                                    Delete
+                                  </button>
+                                )}
                               </td>
                             </tr>
                           ))}
@@ -455,8 +472,8 @@ export default function AdminDashboard({ adminUser, onAdminLogout }) {
         )}
       </main>
 
-      {modal && entity && (
-        <EntityForm entity={entity} initialData={modal.mode === "edit" ? modal.row : null} onSave={handleSave} onCancel={() => setModal(null)} />
+      {modal && resolvedEntity && (
+        <EntityForm entity={resolvedEntity} initialData={modal.mode === "edit" ? modal.row : null} onSave={handleSave} onCancel={() => setModal(null)} />
       )}
     </div>
   );

@@ -27,6 +27,12 @@ export default function Services({ navigate, t }) {
       featKeys: ["svc2F1", "svc2F2", "svc2F3", "svc2F4", "svc2F5", "svc2F6"],
     },
     {
+      id: "translator", icon: "🌐", color: "#154360",
+      badgeKey: "", badgeType: "badge-blue",
+      titleKey: "svcTransTitle", descKey: "svcTransDesc", timeKey: "svcTransTime", costKey: "svcTransCost",
+      featKeys: ["svcTransF1", "svcTransF2", "svcTransF3", "svcTransF4"],
+    },
+    {
       id: "arabic", icon: "📚", color: "#7d6608",
       badgeKey: "", badgeType: "badge-gold",
       titleKey: "svc3Title", descKey: "svc3Desc", timeKey: "svc3Time", costKey: "svc3Cost",
@@ -38,7 +44,7 @@ export default function Services({ navigate, t }) {
       titleKey: "svc4Title", descKey: "svc4Desc", timeKey: "svc4Time", costKey: "svc4Cost",
       featKeys: ["svc4F1", "svc4F2", "svc4F3", "svc4F4", "svc4F5", "svc4F6"],
     },
-  
+
   ];
 
   const closeModal = () => setSelected(null);
@@ -59,7 +65,14 @@ export default function Services({ navigate, t }) {
         <div className="container">
           <div className="services-grid">
             {services.map((s) => (
-              <div className="service-detail-card" key={s.id} onClick={() => s.id === "health" ? navigate("healthcare") : s.id === "docs" ? navigate("documents") : s.id === "unhcr" ? navigate("booking") : s.id === "arabic" ? navigate("arabiccourses") : setSelected(s)}>
+              <div className="service-detail-card" key={s.id} onClick={() =>
+                s.id === "health" ? navigate("healthcare") :
+                  s.id === "docs" ? navigate("documents") :
+                    s.id === "unhcr" ? navigate("booking") :
+                      s.id === "arabic" ? navigate("arabiccourses") :
+                        s.id === "translator" ? navigate("translator") :
+                          setSelected(s)
+              }>
                 <div className="sdc-header">
                   <div className="sdc-icon" style={{ background: s.color + "18" }}>{s.icon}</div>
                   <div className="sdc-info">
