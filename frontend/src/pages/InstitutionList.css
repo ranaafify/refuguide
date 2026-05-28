@@ -1,0 +1,179 @@
+/* ── Hero overrides ─────────────────────────────────────── */
+.inst-hero-uni .page-hero-bg {
+  background: linear-gradient(135deg, #1e3a5f, #1e40af);
+}
+
+.inst-hero-school .page-hero-bg {
+  background: linear-gradient(135deg, #16426E, #16426E);
+}
+
+.inst-back-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  margin-bottom: 18px;
+  display: inline-block;
+  transition: background 0.2s;
+}
+
+.inst-back-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* ── Count badge ────────────────────────────────────────── */
+.inst-count-badge {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 16px;
+  border-radius: 20px;
+  margin-bottom: 28px;
+  letter-spacing: 0.03em;
+}
+
+.inst-count-uni {
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+.inst-count-school {
+  background: #f0fdf4;
+  color: #16426E;
+}
+
+/* ── Card list ──────────────────────────────────────────── */
+.inst-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.inst-card {
+  background: #fff;
+  border-radius: 20px;
+  border: 1px solid rgba(26, 82, 118, 0.08);
+  box-shadow: 0 4px 24px rgba(26, 82, 118, 0.07);
+  padding: 28px;
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.inst-card:hover {
+  box-shadow: 0 8px 36px rgba(26, 82, 118, 0.13);
+  transform: translateY(-2px);
+}
+
+.inst-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.inst-icon-uni {
+  background: #eff6ff;
+  border: 1px solid rgba(30, 64, 175, 0.12);
+}
+
+.inst-icon-school {
+  background: #f0fdf4;
+  border: 1px solid rgba(22, 163, 74, 0.12);
+}
+
+.inst-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.inst-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.inst-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.inst-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.inst-location {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.inst-desc {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+.inst-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.inst-fees {
+  font-size: 13px;
+  font-weight: 600;
+  color: #16a34a;
+  background: #f0fdf4;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+.inst-phone {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e40af;
+  text-decoration: none;
+}
+
+.inst-phone:hover {
+  text-decoration: underline;
+}
+
+.inst-hours {
+  font-size: 13px;
+  color: #64748b;
+}
+
+@media (max-width: 600px) {
+  .inst-card {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 20px;
+  }
+
+  .inst-icon-wrap {
+    width: 46px;
+    height: 46px;
+    font-size: 22px;
+  }
+}

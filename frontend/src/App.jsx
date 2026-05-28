@@ -20,13 +20,17 @@ import ArabicCourses from "./pages/ArabicCourses";
 import PaymentForm from "./pages/PaymentForm";
 import UserProfile from "./pages/UserProfile";
 import TranslatorRequest from "./pages/TranslatorRequest";
+import RequiredDocs from "./pages/RequiredDocs";
+import Education from "./pages/Education";
+import Universities from "./pages/Universities";
+import Schools from "./pages/Schools";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import FeedbackPopup from "./components/FeedbackPopup";
 import { translations } from "./translations";
 import "./App.css";
 
-const PUBLIC_PAGES = ["login", "register", "donate", "sharestory", "stories", "healthcare", "arabiccourses"];
+const PUBLIC_PAGES = ["login", "register", "donate", "sharestory", "stories", "healthcare", "arabiccourses", "requireddocs", "education", "universities", "schools"];
 const ADMIN_PAGES = ["adminlogin", "admindashboard"];
 const EMPLOYEE_PAGES = ["employeelogin", "employeedashboard"];
 
@@ -34,7 +38,7 @@ const ALL_PAGES = [
   "home", "about", "services", "contact", "login", "register", "donate",
   "documents", "changepassword", "booking", "payment", "sharestory", "stories",
   "healthcare", "arabiccourses", "adminlogin", "admindashboard", "profile", "translator",
-  "employeelogin", "employeedashboard",
+  "employeelogin", "employeedashboard", "requireddocs", "education", "universities", "schools",
 ];
 
 function getStoredUser() {
@@ -202,8 +206,12 @@ export default function App() {
         {page === "stories"        && <Stories navigate={navigate} t={t} />}
         {page === "healthcare"     && <Healthcare navigate={navigate} t={t} />}
         {page === "arabiccourses"  && <ArabicCourses navigate={navigate} t={t} />}
-        {page === "profile"        && <UserProfile user={user} navigate={navigate} onProfileUpdate={onProfileUpdate} />}
-        {page === "translator"     && <TranslatorRequest user={user} navigate={navigate} />}
+        {page === "profile"        && <UserProfile user={user} navigate={navigate} t={t} onProfileUpdate={onProfileUpdate} />}
+        {page === "translator"     && <TranslatorRequest user={user} navigate={navigate} t={t} />}
+        {page === "requireddocs"   && <RequiredDocs navigate={navigate} t={t} />}
+        {page === "education"      && <Education navigate={navigate} t={t} />}
+        {page === "universities"   && <Universities navigate={navigate} t={t} />}
+        {page === "schools"        && <Schools navigate={navigate} t={t} />}
       </main>
       <Footer navigate={navigate} />
       {feedbackOpen && user && (

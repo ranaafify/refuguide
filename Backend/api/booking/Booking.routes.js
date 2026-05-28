@@ -1,6 +1,18 @@
 const express = require('express');
 const router = express.Router();
 const bookingServices = require('./Booking.services');
+const notifSvc = require('../notification/notification.services');
+
+async function notifyBookingStatus(booking) {
+    if (!booking?.user_id) return;
+    const date = booking.booking_date ? new Date(booking.booking_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+    const status = (booking.booking_status || '').toLowerCase();
+    let message = '';
+    if (status === 'confirmed') message = `✅ Your appointment on ${date} has been confirmed.`;
+    else if (status === 'cancelled') message = `❌ Your appointment on ${date} has been cancelled.`;
+    else if (status === 'completed') message = `🏁 Your appointment on ${date} has been completed.`;
+    if (message) await notifSvc.createNotification({ user_id: booking.user_id, message });
+}
 
 // ─── GET ALL BOOKINGS ─────────────────────────────────────────────────────────
 // URL: GET http://localhost:5000/api/booking
@@ -139,6 +151,7 @@ router.put('/:id', async (req, res) => {
         if (!booking) {
             return res.status(404).json({ Status: 'Error', message: 'Booking not found' });
         }
+        if (req.body.booking_status) await notifyBookingStatus(booking);
         res.status(200).json({
             Status: 'OK',
             message: 'Booking updated successfully',
@@ -157,6 +170,7 @@ router.put('/cancel/:id', async (req, res) => {
         if (!booking) {
             return res.status(404).json({ Status: 'Error', message: 'Booking not found' });
         }
+        await notifyBookingStatus(booking);
         res.status(200).json({
             Status: 'OK',
             message: 'Booking cancelled successfully',
@@ -175,6 +189,7 @@ router.put('/confirm/:id', async (req, res) => {
         if (!booking) {
             return res.status(404).json({ Status: 'Error', message: 'Booking not found' });
         }
+        await notifyBookingStatus(booking);
         res.status(200).json({
             Status: 'OK',
             message: 'Booking confirmed successfully',
@@ -193,6 +208,7 @@ router.put('/complete/:id', async (req, res) => {
         if (!booking) {
             return res.status(404).json({ Status: 'Error', message: 'Booking not found' });
         }
+        await notifyBookingStatus(booking);
         res.status(200).json({
             Status: 'OK',
             message: 'Booking completed successfully',

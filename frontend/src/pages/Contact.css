@@ -232,6 +232,40 @@
   text-decoration: underline;
 }
 
+.unhcr-hours-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.unhcr-hours-list li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #2d3748;
+  padding: 3px 0;
+  border-bottom: 1px solid #f0f0f0;
+  gap: 16px;
+}
+
+.hours-day {
+  font-weight: 600;
+  color: #4a5568;
+  min-width: 90px;
+}
+
+.hours-time {
+  color: #2d3748;
+}
+
+.hours-closed .hours-time {
+  color: #dc2626;
+  font-weight: 500;
+}
+
 @media (max-width: 900px) {
   .contact-grid { grid-template-columns: 1fr; }
   .unhcr-box { grid-template-columns: 1fr; }

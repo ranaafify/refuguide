@@ -1,12 +1,30 @@
 const db = require('../../db');
 
+function tryParse(str, fallback) {
+    try { return str ? JSON.parse(str) : fallback; } catch { return fallback; }
+}
+
 function mapAgency(r) {
     if (!r) return null;
-    return { agency_id: r.agency_id, _id: r.agency_id, agency_name: r.agency_name, agency_type: r.agency_type, agency_address: r.agency_address, agency_email: r.agency_email, agency_ph_num: r.agency_ph_num };
+    return {
+        agency_id:     r.agency_id,
+        _id:           r.agency_id,
+        agency_name:   r.agency_name,
+        agency_type:   r.agency_type,
+        agency_address: r.agency_address,
+        agency_email:  r.agency_email,
+        agency_ph_num: r.agency_ph_num,
+        subtitle:      r.subtitle  || null,
+        phones:        tryParse(r.phones_json, []),
+        emails:        tryParse(r.emails_json, []),
+        hours:         tryParse(r.hours_json,  []),
+        sort_order:    r.sort_order || 0,
+        is_active:     r.is_active,
+    };
 }
 
 const getAllAgencies = async () => {
-    const [rows] = await db.query('SELECT * FROM `agency` ORDER BY `agency_name` ASC');
+    const [rows] = await db.query('SELECT * FROM `agency` WHERE `is_active` = 1 ORDER BY `sort_order` ASC');
     return rows.map(mapAgency);
 };
 const getAgencyById = async (id) => {

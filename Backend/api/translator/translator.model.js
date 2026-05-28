@@ -24,6 +24,15 @@ async function ensureTranslatorRequestTable() {
     try {
         await db.query(`ALTER TABLE \`translator_request\` ADD COLUMN \`employee_user_id\` INT NULL`);
     } catch (e) {}
+    try {
+        await db.query(`ALTER TABLE \`translator_request\` ADD COLUMN \`payment_method\` ENUM('cash','card') NULL`);
+    } catch (e) {}
+    try {
+        await db.query(`ALTER TABLE \`translator_request\` ADD COLUMN \`card_type\` VARCHAR(20) NULL`);
+    } catch (e) {}
+    try {
+        await db.query(`ALTER TABLE \`translator_request\` ADD COLUMN \`amount\` INT DEFAULT 500`);
+    } catch (e) {}
 }
 
 ensureTranslatorRequestTable();

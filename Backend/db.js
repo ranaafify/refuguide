@@ -16,7 +16,7 @@ async function runAlterations() {
         const connection = await pool.getConnection();
         console.log('✅ Connected to MySQL database via Pool!');
 
-        // Alterations to make donor table robust for frontend data
+        
         try {
             await connection.query('ALTER TABLE `donor` MODIFY `user_id` INT(11) NULL;');
             console.log('  - Altered donor.user_id to allow NULL');
@@ -45,7 +45,7 @@ async function runAlterations() {
             console.log('  - Could not alter donor.CVV:', e.message);
         }
 
-        // Alterations to make support table robust for guests
+
         try {
             await connection.query('ALTER TABLE `support` MODIFY `user_id` INT(11) NULL;');
             console.log('  - Altered support.user_id to allow NULL');
@@ -53,7 +53,7 @@ async function runAlterations() {
             console.log('  - Could not alter support.user_id:', e.message);
         }
 
-        // Alterations to make userprofile optional fields nullable and ProfilePicture large enough for base64
+        
         try {
             await connection.query('ALTER TABLE `userprofile` MODIFY `ProfilePicture` LONGTEXT NULL;');
             console.log('  - Altered userprofile.ProfilePicture to LONGTEXT');
@@ -85,7 +85,7 @@ async function runAlterations() {
             console.log('  - Could not alter userprofile.language_id:', e.message);
         }
 
-        // Make document file_path large enough to store base64 files
+    
         try {
             await connection.query('ALTER TABLE `document` MODIFY `file_path` LONGTEXT NULL;');
             console.log('  - Altered document.file_path to LONGTEXT');
@@ -93,7 +93,7 @@ async function runAlterations() {
             console.log('  - Could not alter document.file_path:', e.message);
         }
 
-        // Add amount and cause columns to donor table
+        
         try {
             await connection.query('ALTER TABLE `donor` ADD COLUMN `amount` VARCHAR(50) NULL;');
             console.log('  - Added donor.amount column');
@@ -107,7 +107,7 @@ async function runAlterations() {
             console.log('  - Could not add donor.cause:', e.message);
         }
 
-        // Allow booking.resource_center_id to be NULL
+        
         try {
             await connection.query('ALTER TABLE `booking` MODIFY `resource_center_id` INT(11) NULL;');
             console.log('  - Altered booking.resource_center_id to allow NULL');
@@ -115,7 +115,7 @@ async function runAlterations() {
             console.log('  - Could not alter booking.resource_center_id:', e.message);
         }
 
-        // Allow story.user_id to be NULL for anonymous submissions
+        
         try {
             await connection.query('ALTER TABLE `story` MODIFY `user_id` INT(11) NULL;');
             console.log('  - Altered story.user_id to allow NULL');
@@ -130,7 +130,7 @@ async function runAlterations() {
     }
 }
 
-// Run alterations on startup
+
 runAlterations();
 
 module.exports = pool;

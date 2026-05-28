@@ -1,25 +1,18 @@
 import { useState } from "react";
 import "./Services.css";
 
-const hospitals = [
-  { name: "Cairo University Hospital", specialty: "General & Emergency", discount: "50% off", icon: "🏥" },
-  { name: "Ain Shams Medical Center", specialty: "Pediatrics & Maternity", discount: "40% off", icon: "👶" },
-  { name: "Dar Al Shifa Hospital", specialty: "Surgical & Orthopedic", discount: "35% off", icon: "🔬" },
-  { name: "Al Helal Hospital", specialty: "Mental Health & Psychiatry", discount: "60% off", icon: "🧠" },
-  { name: "Nasser Medical Institute", specialty: "Oncology & Chronic Disease", discount: "45% off", icon: "💊" },
-  { name: "Alexandria Medical City", specialty: "Dental & Ophthalmology", discount: "30% off", icon: "👁️" },
-];
 
 export default function Services({ navigate, t }) {
   const [selected, setSelected] = useState(null);
 
   const services = [
     {
-      id: "docs", icon: "📄", color: "#1a5276",
+      id: "requireddocs", icon: "📋", color: "#1B2F4E",
       badgeKey: "", badgeType: "badge-blue",
-      titleKey: "svc1Title", descKey: "svc1Desc", timeKey: "svc1Time", costKey: "svc1Cost",
-      featKeys: ["svc1F1", "svc1F2", "svc1F3", "svc1F4", "svc1F5", "svc1F6"],
+      titleKey: "svcReqDocsTitle", descKey: "svcReqDocsDesc", timeKey: "", costKey: "",
+      featKeys: [],
     },
+
     {
       id: "unhcr", icon: "🏛️", color: "#117a65",
       badgeKey: "", badgeType: "badge-green",
@@ -44,7 +37,12 @@ export default function Services({ navigate, t }) {
       titleKey: "svc4Title", descKey: "svc4Desc", timeKey: "svc4Time", costKey: "svc4Cost",
       featKeys: ["svc4F1", "svc4F2", "svc4F3", "svc4F4", "svc4F5", "svc4F6"],
     },
-
+    {
+      id: "education", icon: "🎓", color: "#1e40af",
+      badgeKey: "", badgeType: "badge-blue",
+      titleKey: "svcEduTitle", descKey: "svcEduDesc", timeKey: "", costKey: "",
+      featKeys: [],
+    },
   ];
 
   const closeModal = () => setSelected(null);
@@ -66,12 +64,14 @@ export default function Services({ navigate, t }) {
           <div className="services-grid">
             {services.map((s) => (
               <div className="service-detail-card" key={s.id} onClick={() =>
-                s.id === "health" ? navigate("healthcare") :
-                  s.id === "docs" ? navigate("documents") :
-                    s.id === "unhcr" ? navigate("booking") :
-                      s.id === "arabic" ? navigate("arabiccourses") :
-                        s.id === "translator" ? navigate("translator") :
-                          setSelected(s)
+                s.id === "requireddocs" ? navigate("requireddocs") :
+                  s.id === "health" ? navigate("healthcare") :
+                    s.id === "docs" ? navigate("documents") :
+                      s.id === "unhcr" ? navigate("booking") :
+                        s.id === "arabic" ? navigate("arabiccourses") :
+                          s.id === "translator" ? navigate("translator") :
+                            s.id === "education" ? navigate("education") :
+                              setSelected(s)
               }>
                 <div className="sdc-header">
                   <div className="sdc-icon" style={{ background: s.color + "18" }}>{s.icon}</div>

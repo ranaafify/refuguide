@@ -1,6 +1,103 @@
 import { useState, useEffect, useCallback } from "react";
-import { adminGetAll, adminCreate, adminUpdate, adminDelete } from "../api";
+import { adminGetAll, adminCreate, adminUpdate, adminDelete, getAdminSlots, createSlot, deleteSlot, createNotification } from "../api";
 import dashboardUserIcon from "../assets/dashboard icon.png";
+
+function SlotManager() {
+  const [date, setDate]     = useState(new Date().toISOString().split("T")[0]);
+  const [slots, setSlots]   = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [time, setTime]     = useState("");
+  const [adding, setAdding] = useState(false);
+  const [err, setErr]       = useState("");
+  const [msg, setMsg]       = useState("");
+
+  const load = useCallback(async () => {
+    if (!date) return;
+    setLoading(true);
+    try { const r = await getAdminSlots(date); setSlots(r.data || []); }
+    catch (e) { setErr(e.message); }
+    finally { setLoading(false); }
+  }, [date]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const handleAdd = async (e) => {
+    e.preventDefault();
+    if (!time) return;
+    setAdding(true); setErr(""); setMsg("");
+    try {
+      await createSlot({ slot_date: date, slot_time: time });
+      setTime("");
+      setMsg("Slot added.");
+      load();
+    } catch (ex) { setErr(ex.message); }
+    finally { setAdding(false); }
+  };
+
+  const handleDelete = async (slotId) => {
+    if (!window.confirm("Remove this slot?")) return;
+    try { await deleteSlot(slotId); load(); }
+    catch (ex) { setErr(ex.message); }
+  };
+
+  const inp = { padding: "9px 12px", borderRadius: "8px", border: "1.5px solid #e2e8f0", fontSize: "13px", color: "#1e293b", outline: "none", background: "#f8fafc" };
+
+  return (
+    <div style={{ flex: 1, overflowY: "auto", padding: "32px" }}>
+      <h2 style={{ fontSize: "20px", fontWeight: 700, color: "#1e293b", marginBottom: "4px" }}>📅 Appointment Slot Manager</h2>
+      <p style={{ color: "#64748b", fontSize: "13px", marginBottom: "28px" }}>Add time slots per day. Booked slots are locked and cannot be deleted.</p>
+
+      {/* Date picker */}
+      <div style={{ display: "flex", alignItems: "center", gap: "14px", marginBottom: "28px" }}>
+        <label style={{ fontSize: "13px", fontWeight: 600, color: "#475569" }}>Select Date:</label>
+        <input type="date" value={date} onChange={e => setDate(e.target.value)} style={{ ...inp, padding: "9px 14px" }} />
+        <button onClick={load} style={{ padding: "9px 16px", background: "#f1f5f9", border: "none", borderRadius: "8px", color: "#475569", cursor: "pointer", fontSize: "16px" }} title="Refresh">↻</button>
+      </div>
+
+      {/* Add slot form */}
+      <div style={{ background: "#fff", borderRadius: "14px", padding: "24px", boxShadow: "0 1px 6px rgba(0,0,0,0.07)", marginBottom: "28px" }}>
+        <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#1e293b", marginBottom: "16px" }}>+ Add New Slot for {date}</h3>
+        <form onSubmit={handleAdd} style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "flex-end" }}>
+          <div>
+            <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#64748b", marginBottom: "5px" }}>Time *</label>
+            <input type="time" required value={time} onChange={e => setTime(e.target.value)} style={inp} />
+          </div>
+          <button type="submit" disabled={adding} style={{ padding: "9px 22px", background: "#1a3a5c", color: "#fff", border: "none", borderRadius: "8px", fontWeight: 600, fontSize: "13px", cursor: adding ? "not-allowed" : "pointer", opacity: adding ? 0.7 : 1 }}>
+            {adding ? "Adding…" : "Add Slot"}
+          </button>
+        </form>
+        {err && <p style={{ color: "#dc2626", fontSize: "12px", marginTop: "10px", marginBottom: 0 }}>{err}</p>}
+        {msg && <p style={{ color: "#16a34a", fontSize: "12px", marginTop: "10px", marginBottom: 0 }}>{msg}</p>}
+      </div>
+
+      {/* Slots list */}
+      <div style={{ background: "#fff", borderRadius: "14px", overflow: "hidden", boxShadow: "0 1px 6px rgba(0,0,0,0.07)" }}>
+        <div style={{ padding: "16px 20px", borderBottom: "1px solid #f1f5f9", fontWeight: 700, fontSize: "14px", color: "#1e293b" }}>
+          Slots for {date} {loading ? "(loading…)" : `— ${slots.length} total`}
+        </div>
+        {!loading && slots.length === 0 && (
+          <div style={{ padding: "40px", textAlign: "center", color: "#94a3b8", fontSize: "13px" }}>No slots added for this date yet.</div>
+        )}
+        {slots.map(s => (
+          <div key={s.slot_id} style={{ display: "flex", alignItems: "center", gap: "16px", padding: "14px 20px", borderBottom: "1px solid #f8fafc" }}>
+            <span style={{ fontSize: "20px" }}>🕐</span>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 600, color: "#1e293b", fontSize: "14px" }}>{s.slot_time}</div>
+            </div>
+            <span style={{ padding: "3px 12px", borderRadius: "20px", fontSize: "12px", fontWeight: 600, background: s.booking_id ? "#d1fae5" : "#f1f5f9", color: s.booking_id ? "#065f46" : "#475569" }}>
+              {s.booking_id ? `Booked (Booking #${s.booking_id})` : "Available"}
+            </span>
+            {!s.booking_id && (
+              <button onClick={() => handleDelete(s.slot_id)} style={{ padding: "5px 12px", background: "#fee2e2", color: "#991b1b", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+                Remove
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const ENTITIES = [
   {
@@ -145,7 +242,137 @@ const ENTITIES = [
       { name: "agency_ph_num", label: "Phone", type: "tel" },
     ],
   },
- 
+  {
+    key: "service", label: "Services", icon: "🗂️", color: "#1a3a5c", bg: "#e8f0fe",
+    pkField: "service_id",
+    columns: ["service_id", "service_key", "title", "icon", "sort_order", "is_active"],
+    colLabels: { service_id: "ID", service_key: "Key", title: "Title", icon: "Icon", sort_order: "Order", is_active: "Active" },
+    addFields: [
+      { name: "service_key", label: "Service Key", type: "text", required: true },
+      { name: "title", label: "Title", type: "text", required: true },
+      { name: "description", label: "Description", type: "textarea" },
+      { name: "icon", label: "Icon (emoji)", type: "text" },
+      { name: "color", label: "Color (hex)", type: "text" },
+      { name: "sort_order", label: "Sort Order", type: "number" },
+    ],
+    editFields: [
+      { name: "title", label: "Title", type: "text" },
+      { name: "description", label: "Description", type: "textarea" },
+      { name: "icon", label: "Icon (emoji)", type: "text" },
+      { name: "color", label: "Color (hex)", type: "text" },
+      { name: "sort_order", label: "Sort Order", type: "number" },
+      { name: "is_active", label: "Active", type: "select", options: ["1", "0"] },
+    ],
+  },
+  {
+    key: "language-list", label: "Language List", icon: "🗣️", color: "#0891b2", bg: "#ecfeff",
+    pkField: "language_id",
+    columns: ["language_id", "language_name"],
+    colLabels: { language_id: "ID", language_name: "Language" },
+    addFields: [
+      { name: "language_name", label: "Language Name", type: "text", required: true },
+    ],
+    editFields: [
+      { name: "language_name", label: "Language Name", type: "text", required: true },
+    ],
+  },
+  {
+    key: "required-document", label: "Required Documents", icon: "📋", color: "#1B2F4E", bg: "#eaf0f6",
+    pkField: "doc_id",
+    columns: ["doc_id", "category", "title", "badge", "icon", "sort_order"],
+    colLabels: { doc_id: "ID", category: "Category", title: "Title", badge: "Badge", icon: "Icon", sort_order: "Order" },
+    addFields: [
+      { name: "category", label: "Category", type: "text", required: true },
+      { name: "title", label: "Title", type: "text", required: true },
+      { name: "subtitle", label: "Subtitle", type: "text" },
+      { name: "badge", label: "Badge Label", type: "text" },
+      { name: "icon", label: "Icon (emoji)", type: "text" },
+      { name: "description", label: "Description", type: "textarea" },
+      { name: "sort_order", label: "Sort Order", type: "number" },
+    ],
+    editFields: [
+      { name: "category", label: "Category", type: "text" },
+      { name: "title", label: "Title", type: "text" },
+      { name: "subtitle", label: "Subtitle", type: "text" },
+      { name: "badge", label: "Badge Label", type: "text" },
+      { name: "icon", label: "Icon (emoji)", type: "text" },
+      { name: "description", label: "Description", type: "textarea" },
+      { name: "sort_order", label: "Sort Order", type: "number" },
+      { name: "is_active", label: "Active", type: "select", options: ["1", "0"] },
+    ],
+  },
+  {
+    key: "language-course", label: "Language Courses", icon: "📚", color: "#7d6608", bg: "#fefce8",
+    pkField: "course_id",
+    columns: ["course_id", "name", "tag", "location", "hours", "sort_order"],
+    colLabels: { course_id: "ID", name: "Name", tag: "Tag", location: "Location", hours: "Hours", sort_order: "Order" },
+    addFields: [
+      { name: "name", label: "Course Name", type: "text", required: true },
+      { name: "tag", label: "Tag", type: "text" },
+      { name: "description", label: "Description", type: "textarea" },
+      { name: "location", label: "Location", type: "text" },
+      { name: "hours", label: "Hours", type: "text" },
+      { name: "sort_order", label: "Sort Order", type: "number" },
+    ],
+    editFields: [
+      { name: "name", label: "Course Name", type: "text" },
+      { name: "tag", label: "Tag", type: "text" },
+      { name: "description", label: "Description", type: "textarea" },
+      { name: "location", label: "Location", type: "text" },
+      { name: "hours", label: "Hours", type: "text" },
+      { name: "sort_order", label: "Sort Order", type: "number" },
+      { name: "is_active", label: "Active", type: "select", options: ["1", "0"] },
+    ],
+  },
+  {
+    key: "course-phone", label: "Course Phones", icon: "📞", color: "#059669", bg: "#ecfdf5",
+    pkField: "phone_id",
+    columns: ["phone_id", "course_name", "label", "number", "sort_order"],
+    colLabels: { phone_id: "ID", course_name: "Course", label: "Label", number: "Number", sort_order: "Order" },
+    addFields: [
+      { name: "course_id", label: "Course ID", type: "number", required: true },
+      { name: "number", label: "Phone Number", type: "text", required: true },
+      { name: "label", label: "Label", type: "text" },
+      { name: "sort_order", label: "Sort Order", type: "number" },
+    ],
+    editFields: [
+      { name: "label", label: "Label", type: "text" },
+      { name: "number", label: "Phone Number", type: "text" },
+      { name: "sort_order", label: "Sort Order", type: "number" },
+    ],
+  },
+  {
+    key: "education", label: "Education Institutions", icon: "🎓", color: "#1e40af", bg: "#eff6ff",
+    pkField: "institution_id",
+    columns: ["institution_id", "type", "name", "tag", "location", "phone"],
+    colLabels: { institution_id: "ID", type: "Type", name: "Name", tag: "Tag", location: "Location", phone: "Phone" },
+    addFields: [
+      { name: "type", label: "Type", type: "select", options: ["university", "school"], required: true },
+      { name: "name", label: "Name", type: "text", required: true },
+      { name: "tag", label: "Tag", type: "text" },
+      { name: "icon", label: "Icon (emoji)", type: "text" },
+      { name: "description", label: "Description", type: "textarea" },
+      { name: "location", label: "Location", type: "text" },
+      { name: "phone", label: "Phone", type: "tel" },
+      { name: "website", label: "Website", type: "text" },
+      { name: "hours", label: "Hours", type: "text" },
+      { name: "fees", label: "Fees", type: "text" },
+      { name: "sort_order", label: "Sort Order", type: "number" },
+    ],
+    editFields: [
+      { name: "type", label: "Type", type: "select", options: ["university", "school"] },
+      { name: "name", label: "Name", type: "text" },
+      { name: "tag", label: "Tag", type: "text" },
+      { name: "description", label: "Description", type: "textarea" },
+      { name: "location", label: "Location", type: "text" },
+      { name: "phone", label: "Phone", type: "tel" },
+      { name: "website", label: "Website", type: "text" },
+      { name: "hours", label: "Hours", type: "text" },
+      { name: "fees", label: "Fees", type: "text" },
+      { name: "sort_order", label: "Sort Order", type: "number" },
+      { name: "is_active", label: "Active", type: "select", options: ["1", "0"] },
+    ],
+  },
 ];
 
 const STATUS_BG = { active: "#dcfce7", "pending verification": "#fef9c3", suspended: "#fee2e2", pending: "#fef9c3", confirmed: "#dcfce7", cancelled: "#fee2e2", Approved: "#dcfce7", Rejected: "#fee2e2", Pending: "#fef9c3", scheduled: "#dbeafe", completed: "#dcfce7", resolved: "#dcfce7", "in progress": "#fef9c3" };
@@ -227,8 +454,6 @@ function EntityForm({ entity, initialData, onSave, onCancel }) {
     </div>
   );
 }
-
-/* ── Main Dashboard ─────────────────────────────────────────────── */
 export default function AdminDashboard({ adminUser, onAdminLogout }) {
   const [activeKey, setActiveKey] = useState(null);
   const [data, setData] = useState([]);
@@ -269,7 +494,6 @@ export default function AdminDashboard({ adminUser, onAdminLogout }) {
     finally { setLoading(false); }
   }, [activeKey]);
 
-  // useEffect MUST be here — before any conditional return
   useEffect(() => {
     if (activeKey) loadData();
   }, [loadData, activeKey]);
@@ -290,6 +514,17 @@ export default function AdminDashboard({ adminUser, onAdminLogout }) {
       const id = modal.row[entity.pkField];
       const res = await adminUpdate(activeKey, id, formData);
       setData(prev => prev.map(r => r[entity.pkField] === id ? (res.data || { ...r, ...formData }) : r));
+
+      // Notify user when booking status changes
+      if (activeKey === "booking" && formData.booking_status && modal.row.user_id) {
+        const date = modal.row.booking_date ? new Date(modal.row.booking_date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "";
+        const status = formData.booking_status.toLowerCase();
+        let message = "";
+        if (status === "confirmed") message = `✅ Your appointment on ${date} has been confirmed.`;
+        else if (status === "cancelled") message = `❌ Your appointment on ${date} has been cancelled.`;
+        else if (status === "completed") message = `🏁 Your appointment on ${date} has been completed.`;
+        if (message) await createNotification({ user_id: modal.row.user_id, message }).catch(() => {});
+      }
     }
     setModal(null);
   };
@@ -321,6 +556,11 @@ export default function AdminDashboard({ adminUser, onAdminLogout }) {
           <button onClick={() => { setActiveKey(null); setSearch(""); }}
             style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", borderRadius: "8px", border: "none", cursor: "pointer", width: "100%", fontSize: "14px", fontWeight: activeKey === null ? 600 : 400, background: activeKey === null ? "rgba(255,255,255,0.12)" : "transparent", color: activeKey === null ? "#fff" : "rgba(255,255,255,0.55)", textAlign: "left" }}>
             <span>⊞</span> Dashboard
+          </button>
+          <div style={{ color: "rgba(255,255,255,0.25)", fontSize: "10px", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", padding: "14px 12px 5px" }}>Tools</div>
+          <button onClick={() => { setActiveKey("slots"); setSearch(""); }}
+            style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", borderRadius: "8px", border: "none", cursor: "pointer", width: "100%", fontSize: "14px", fontWeight: activeKey === "slots" ? 600 : 400, background: activeKey === "slots" ? "rgba(255,255,255,0.12)" : "transparent", color: activeKey === "slots" ? "#fff" : "rgba(255,255,255,0.55)", textAlign: "left" }}>
+            <span>📅</span> Appointment Slots
           </button>
           <div style={{ color: "rgba(255,255,255,0.25)", fontSize: "10px", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", padding: "14px 12px 5px" }}>Entities</div>
           {ENTITIES.map(e => (
@@ -356,7 +596,9 @@ export default function AdminDashboard({ adminUser, onAdminLogout }) {
       {/* Main */}
       <main style={{ flex: 1, background: "#f0f2f7", display: "flex", flexDirection: "column", overflow: "hidden" }}>
 
-        {activeKey === null ? (
+        {activeKey === "slots" ? (
+          <SlotManager />
+        ) : activeKey === null ? (
           /* Overview */
           <div style={{ flex: 1, overflowY: "auto", padding: "40px" }}>
             <h1 style={{ fontSize: "28px", fontWeight: 800, color: "#1e293b", margin: "0 0 4px" }}>Dashboard</h1>
@@ -381,7 +623,7 @@ export default function AdminDashboard({ adminUser, onAdminLogout }) {
               ))}
             </div>
           </div>
-        ) : (
+        ) : activeKey !== "slots" ? (
           /* Entity table */
           <>
             <div style={{ background: "#fff", borderBottom: "1px solid #e9edf2", padding: "14px 24px", display: "flex", alignItems: "center", gap: "14px", flexShrink: 0 }}>
@@ -469,7 +711,7 @@ export default function AdminDashboard({ adminUser, onAdminLogout }) {
               )}
             </div>
           </>
-        )}
+        ) : null}
       </main>
 
       {modal && resolvedEntity && (

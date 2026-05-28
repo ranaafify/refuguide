@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { getUserDocuments, uploadDocument } from "../api";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faLock } from "@fortawesome/free-solid-svg-icons";
 
 const STATUS_COLOR = {
   Approved: { bg: "#d1fae5", color: "#065f46" },
@@ -7,8 +9,113 @@ const STATUS_COLOR = {
   Pending: { bg: "#fef3c7", color: "#92400e" },
 };
 
+const lockKey = (id) => `docs_pin_${id}`;
+const sessionKey = (id) => `docs_unlocked_${id}`;
+
 export default function Documents({ user, t }) {
   const profileId = user?.profile?.ProfileID;
+  const [lockState, setLockState] = useState("checking");
+  const [pinInput, setPinInput] = useState("");
+  const [confirmInput, setConfirmInput] = useState("");
+  const [lockError, setLockError] = useState("");
+
+  useEffect(() => {
+    if (!profileId) return;
+    const stored = localStorage.getItem(lockKey(profileId));
+    if (!stored) {
+      setLockState("setup");
+    } else if (sessionStorage.getItem(sessionKey(profileId))) {
+      setLockState("unlocked");
+    } else {
+      setLockState("locked");
+    }
+  }, [profileId]);
+
+  const handleSetPassword = (e) => {
+    e.preventDefault();
+    if (pinInput.length < 4) { setLockError("Password must be at least 4 characters."); return; }
+    if (pinInput !== confirmInput) { setLockError("Passwords do not match."); return; }
+    localStorage.setItem(lockKey(profileId), btoa(pinInput));
+    sessionStorage.setItem(sessionKey(profileId), "1");
+    setPinInput(""); setConfirmInput(""); setLockError("");
+    setLockState("unlocked");
+  };
+
+  const handleUnlock = (e) => {
+    e.preventDefault();
+    const stored = localStorage.getItem(lockKey(profileId));
+    if (btoa(pinInput) === stored) {
+      sessionStorage.setItem(sessionKey(profileId), "1");
+      setPinInput(""); setLockError("");
+      setLockState("unlocked");
+    } else {
+      setLockError("Incorrect password. Try again.");
+      setPinInput("");
+    }
+  };
+
+  const handleLock = () => {
+    sessionStorage.removeItem(sessionKey(profileId));
+    setLockState("locked");
+  };
+
+
+  if (lockState === "checking") return null;
+
+  if (lockState === "setup" || lockState === "locked") {
+    const isSetup = lockState === "setup";
+    return (
+      <div style={{ minHeight: "100vh", background: "#f0f4f8", paddingTop: "80px", display: "flex", alignItems: "center", justifyContent: "center", padding: "80px 24px 60px" }}>
+        <div style={{ background: "#fff", borderRadius: "20px", padding: "48px 40px", boxShadow: "0 8px 32px rgba(0,0,0,0.12)", maxWidth: "420px", width: "100%", textAlign: "center" }}>
+          <FontAwesomeIcon icon={faLock} style={{ fontSize: "64px", color: "#1a3a5c", marginBottom: "16px" }} />
+          <h2 style={{ fontSize: "22px", fontWeight: 700, color: "#1a3a5c", marginBottom: "8px" }}>
+            {isSetup ? "Secure Your Documents" : "Documents Locked"}
+          </h2>
+          <p style={{ color: "#64748b", fontSize: "14px", lineHeight: "1.7", marginBottom: "32px" }}>
+            {isSetup
+              ? "Create a password to protect your private documents."
+              : "Enter your password to access your documents."}
+          </p>
+          <form onSubmit={isSetup ? handleSetPassword : handleUnlock} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+            <input
+              type="password"
+              placeholder={isSetup ? "Create password" : "Enter password"}
+              value={pinInput}
+              autoFocus
+              onChange={e => { setPinInput(e.target.value); setLockError(""); }}
+              style={{ padding: "13px 16px", borderRadius: "10px", border: "1.5px solid #e2e8f0", fontSize: "15px", outline: "none", color: "#1e293b" }}
+            />
+            {isSetup && (
+              <input
+                type="password"
+                placeholder="Confirm password"
+                value={confirmInput}
+                onChange={e => { setConfirmInput(e.target.value); setLockError(""); }}
+                style={{ padding: "13px 16px", borderRadius: "10px", border: "1.5px solid #e2e8f0", fontSize: "15px", outline: "none", color: "#1e293b" }}
+              />
+            )}
+            {lockError && (
+              <p style={{ color: "#dc2626", fontSize: "13px", margin: "0", background: "#fee2e2", padding: "8px 12px", borderRadius: "8px" }}>
+                {lockError}
+              </p>
+            )}
+            <button
+              type="submit"
+              style={{ padding: "13px", background: "#1a3a5c", color: "#fff", border: "none", borderRadius: "10px", fontSize: "15px", fontWeight: 600, cursor: "pointer", marginTop: "4px" }}
+            >
+              {isSetup ? "Set Password & Continue" : "Unlock"}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+
+  return <DocumentsContent profileId={profileId} user={user} t={t} onLock={handleLock} />;
+}
+
+function DocumentsContent({ profileId, t, onLock }) {
   const [docs, setDocs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -63,8 +170,23 @@ export default function Documents({ user, t }) {
   return (
     <div style={{ minHeight: "100vh", background: "#f0f4f8", paddingTop: "100px", paddingBottom: "60px" }}>
       <div style={{ maxWidth: "780px", margin: "0 auto", padding: "0 24px" }}>
-        <h1 style={{ fontSize: "26px", fontWeight: 700, color: "#1a3a5c", marginBottom: "8px" }}>📄 {t.myDocuments}</h1>
-        <p style={{ color: "#64748b", marginBottom: "32px" }}>Your private documents — only you can see these.</p>
+
+        {/* Header with lock button */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
+          <div>
+            <h1 style={{ fontSize: "26px", fontWeight: 700, color: "#1a3a5c", marginBottom: "4px" }}>📄 {t.myDocuments}</h1>
+            <p style={{ color: "#64748b", marginBottom: "0" }}>Your private documents — only you can see these.</p>
+          </div>
+          <button
+            onClick={onLock}
+            title="Lock this section"
+            style={{ display: "flex", alignItems: "center", gap: "6px", padding: "8px 16px", background: "#f1f5f9", border: "1.5px solid #e2e8f0", borderRadius: "8px", fontSize: "13px", fontWeight: 600, color: "#475569", cursor: "pointer", marginTop: "4px", whiteSpace: "nowrap" }}
+          >
+            🔒 Lock
+          </button>
+        </div>
+
+        <div style={{ marginBottom: "28px" }} />
 
         {/* Upload form */}
         <div style={{ background: "#fff", borderRadius: "14px", padding: "28px", boxShadow: "0 2px 12px rgba(0,0,0,0.07)", marginBottom: "28px" }}>
@@ -117,7 +239,7 @@ export default function Documents({ user, t }) {
             return (
               <div key={doc.document_id} style={{ background: "#fff", borderRadius: "12px", padding: "18px 22px", boxShadow: "0 2px 8px rgba(0,0,0,0.06)", display: "flex", alignItems: "center", gap: "16px" }}>
                 <div style={{ fontSize: "32px", flexShrink: 0 }}>
-                  {isPdf ? "📄" : isImage ? "" : ""}
+                  {isPdf ? "📄" : isImage ? "📄" : "📎"}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 600, color: "#1e293b", marginBottom: "4px" }}>{doc.document_type}</div>
@@ -128,16 +250,10 @@ export default function Documents({ user, t }) {
                 <span style={{ padding: "4px 12px", borderRadius: "20px", fontSize: "12px", fontWeight: 600, background: statusStyle.bg, color: statusStyle.color, flexShrink: 0 }}>
                   {doc.Status}
                 </span>
-                {isImage && (
+                {(isImage || isPdf) && (
                   <a href={doc.file_path} target="_blank" rel="noreferrer"
                     style={{ flexShrink: 0, fontSize: "13px", color: "#3b82f6", fontWeight: 500, textDecoration: "none" }}>
-                    View ↗
-                  </a>
-                )}
-                {isPdf && (
-                  <a href={doc.file_path} target="_blank" rel="noreferrer"
-                    style={{ flexShrink: 0, fontSize: "13px", color: "#3b82f6", fontWeight: 500, textDecoration: "none" }}>
-                    Open ↗
+                    {isPdf ? "Open ↗" : "View ↗"}
                   </a>
                 )}
               </div>

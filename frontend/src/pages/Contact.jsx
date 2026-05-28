@@ -1,11 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./Contact.css";
-import { sendContactMessage } from "../api";
+import { sendContactMessage, getAgencies } from "../api";
 
 export default function Contact({ t }) {
   const [openFaq, setOpenFaq] = useState(null);
   const [form, setForm] = useState({ name: "", email: "", phone: "", service: "", message: "" });
   const [sent, setSent] = useState(false);
+  const [agencies, setAgencies] = useState([]);
+
+  useEffect(() => {
+    getAgencies().then(res => setAgencies(res.data || [])).catch(() => {});
+  }, []);
 
   const faqs = [
     { q: t.faq1Q, a: t.faq1A },
@@ -122,53 +127,90 @@ export default function Contact({ t }) {
         </div>
       </section>
 
-      {/* UNHCR Cairo Office */}
-      <section className="section section-alt">
-        <div className="container">
-          <div className="section-header center">
-            <div className="section-tag">{t.officialResources}</div>
-            <h2 className="section-title">{t.unhcrCairoTitle}</h2>
-            <div className="divider center"></div>
-            <p className="section-subtitle">{t.unhcrCairoDesc}</p>
-          </div>
-          <div className="unhcr-box">
-            <div className="unhcr-col">
-              <div className="contact-item">
-                <div className="contact-item-icon">📍</div>
-                <div>
-                  <div className="contact-item-label">{t.addressLabel}</div>
-                  <div className="contact-item-value">4 Omarat Aliamni, Omar Al Khayam Street<br />Zamalek, Cairo, Egypt</div>
-                </div>
-              </div>
-              <div className="contact-item">
-                <div className="contact-item-icon">📞</div>
-                <div>
-                  <div className="contact-item-label">{t.phoneNumbers}</div>
-                  <div className="contact-item-value">
-                    +20 2 3133 0000 <span style={{ color: "#7f8c8d", fontSize: "13px" }}>(UNHCR Infoline)</span><br />
-                    +20 2 2728 5600
+      {/* Official Resources — from agency table */}
+      {agencies.map(agency => (
+        <section className="section section-alt" key={agency.agency_id}>
+          <div className="container">
+            <div className="section-header center">
+
+              <h2 className="section-title">{agency.agency_name}</h2>
+              <div className="divider center"></div>
+              {agency.subtitle && <p className="section-subtitle">{agency.subtitle}</p>}
+            </div>
+            <div className="unhcr-box">
+              <div className="unhcr-col">
+                {agency.agency_address && (
+                  <div className="contact-item">
+                    <div className="contact-item-icon">📍</div>
+                    <div>
+                      <div className="contact-item-label">{t.addressLabel}</div>
+                      <div className="contact-item-value">{agency.agency_address}</div>
+                    </div>
                   </div>
-                </div>
+                )}
+                {(agency.phones?.length > 0 || agency.agency_ph_num) && (
+                  <div className="contact-item">
+                    <div className="contact-item-icon">📞</div>
+                    <div>
+                      <div className="contact-item-label">{t.phoneNumbers}</div>
+                      <div className="contact-item-value">
+                        {agency.phones?.length > 0
+                          ? agency.phones.map((p, i) => (
+                              <span key={i}>
+                                {p.number}
+                                {p.label && <span style={{ color: "#7f8c8d", fontSize: "13px" }}> ({p.label})</span>}
+                                {i < agency.phones.length - 1 && <br />}
+                              </span>
+                            ))
+                          : agency.agency_ph_num
+                        }
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-            <div className="unhcr-col">
-              <div className="contact-item" style={{ alignItems: "flex-start" }}>
-                <div className="contact-item-icon">📧</div>
-                <div>
-                  <div className="contact-item-label">{t.mainContact}</div>
-                  <ul className="unhcr-email-list">
-                    <li><span>Protection &amp; Reception:</span> <a href="mailto:refugee.egypt@unhcr.org">refugee.egypt@unhcr.org ↗</a></li>
-                    <li><span>Child Protection:</span> <a href="mailto:egyptchildprotection@unhcr.org">egyptchildprotection@unhcr.org ↗</a></li>
-                    <li><span>Education:</span> <a href="mailto:egypteducation@unhcr.org">egypteducation@unhcr.org ↗</a></li>
-                    <li><span>Complaints:</span> <a href="mailto:egyptcomplaints@unhcr.org">egyptcomplaints@unhcr.org ↗</a></li>
-                    <li><span>Fraud Reports:</span> <a href="mailto:egyptfraud@unhcr.org">egyptfraud@unhcr.org ↗</a></li>
-                  </ul>
-                </div>
+              <div className="unhcr-col">
+                {(agency.emails?.length > 0 || agency.agency_email) && (
+                  <div className="contact-item" style={{ alignItems: "flex-start" }}>
+                    <div className="contact-item-icon">📧</div>
+                    <div>
+                      <div className="contact-item-label">{t.mainContact}</div>
+                      {agency.emails?.length > 0 ? (
+                        <ul className="unhcr-email-list">
+                          {agency.emails.map((e, i) => (
+                            <li key={i}>
+                              {e.label && <span>{e.label}:</span>}{" "}
+                              <a href={`mailto:${e.email}`}>{e.email} ↗</a>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <a href={`mailto:${agency.agency_email}`}>{agency.agency_email} ↗</a>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {agency.hours?.length > 0 && (
+                  <div className="contact-item" style={{ alignItems: "flex-start" }}>
+                    <div className="contact-item-icon">🕐</div>
+                    <div>
+                      <div className="contact-item-label">{t.openingHours || "Opening Hours"}</div>
+                      <ul className="unhcr-hours-list">
+                        {agency.hours.map((h, i) => (
+                          <li key={i} className={h.hours === "Closed" ? "hours-closed" : ""}>
+                            <span className="hours-day">{h.day}</span>
+                            <span className="hours-time">{h.hours}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ))}
 
       {/* FAQ */}
       <section className="section">

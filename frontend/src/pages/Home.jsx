@@ -53,8 +53,26 @@ export default function Home({ navigate, t }) {
             <p className="hero-desc">{t.heroDesc}</p>
             <div className="hero-actions">
               <button className="btn-primary" onClick={() => navigate("services")}>{t.exploreServices}</button>
-              <button className="btn-hero-outline" onClick={() => navigate("register")}>{t.createFreeAccount}</button>
+
             </div>
+
+            <button
+              onClick={() => navigate("requireddocs")}
+              style={{
+                display: "inline-flex", alignItems: "center", gap: "10px",
+                marginTop: "16px", padding: "12px 26px",
+                background: "rgba(255,255,255,0.12)", backdropFilter: "blur(8px)",
+                border: "1.5px solid rgba(255,255,255,0.45)", borderRadius: "50px",
+                color: "#fff", fontSize: "14px", fontWeight: 700, cursor: "pointer",
+                transition: "background 0.2s, transform 0.15s",
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.22)"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+              onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.12)"; e.currentTarget.style.transform = "translateY(0)"; }}
+            >
+              <span style={{ fontSize: "18px" }}>📄</span>
+              Required Documents &amp; Permits
+              <span style={{ fontSize: "12px", opacity: 0.8 }}>→</span>
+            </button>
 
           </div>
           <div className="hero-right">

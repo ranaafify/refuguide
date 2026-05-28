@@ -17,11 +17,68 @@ require('./Backend/api/story/story.model')
 require('./Backend/api/translator/translator.model')
 require('./Backend/api/language/language_mysql.model')
 require('./Backend/api/feedback/feedback_mysql.model')
+// Service tables — awaited in order so service rows exist before child FK seeds run
+async function initServiceTables() {
+    const { ensureServiceTable }         = require('./Backend/api/service/service.model');
+    const { ensureHospitalTable }        = require('./Backend/api/hospital/hospital.model');
+    const { ensureLanguageCourseTable }  = require('./Backend/api/language_course/language_course.model');
+    const { ensureRequiredDocumentTable }= require('./Backend/api/required_document/required_document.model');
+    const { ensureEducationTable }       = require('./Backend/api/education_institution/education_institution.model');
+    const { ensureAgencyTable }          = require('./Backend/api/agency/agency.mysql.model');
+    const { ensureSlotTable }            = require('./Backend/api/slot/slot.model');
+
+    await ensureServiceTable();
+    await ensureHospitalTable();
+    await ensureLanguageCourseTable();
+    await ensureRequiredDocumentTable();
+    await ensureEducationTable();
+    await ensureAgencyTable();
+    await ensureSlotTable();
+}
+initServiceTables();
 
 
 app.get('/', (req, res) => {
     res.send('Backend is running!')
 })
+
+// ── Inline hospital route (no external require needed) ────────────────────────
+app.get('/api/hospital', async (req, res) => {
+    try {
+        // Create table + seed if empty
+        await db.query(`
+            CREATE TABLE IF NOT EXISTS \`hospital\` (
+                \`hospital_id\` INT AUTO_INCREMENT PRIMARY KEY,
+                \`service_id\`  INT NULL,
+                \`name\`        VARCHAR(255) NOT NULL,
+                \`specialty\`   VARCHAR(255),
+                \`discount\`    VARCHAR(50),
+                \`icon\`        VARCHAR(50),
+                \`description\` TEXT,
+                \`sort_order\`  INT DEFAULT 0,
+                \`is_active\`   TINYINT(1) DEFAULT 1,
+                \`created_at\`  DATETIME DEFAULT CURRENT_TIMESTAMP,
+                \`updated_at\`  DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            )
+        `);
+        const [[{ cnt }]] = await db.query('SELECT COUNT(*) AS cnt FROM `hospital`');
+        if (cnt === 0) {
+            await db.query(`
+                INSERT INTO \`hospital\` (\`name\`, \`specialty\`, \`discount\`, \`icon\`, \`description\`, \`sort_order\`) VALUES
+                ('Cairo University Hospital',  'General & Emergency',        '50% off', '🏥', 'Egypt\\'s largest public hospital offering comprehensive emergency and general medical services with dedicated refugee support desks.', 1),
+                ('Ain Shams Medical Center',   'Pediatrics & Maternity',     '40% off', '👶', 'Specialized center for children and mothers, providing prenatal care, neonatal services, and pediatric consultations.', 2),
+                ('Dar Al Shifa Hospital',      'Surgical & Orthopedic',      '35% off', '🔬', 'Advanced surgical and orthopedic facility equipped with modern operating theaters and post-operative rehabilitation.', 3),
+                ('Al Helal Hospital',          'Mental Health & Psychiatry', '60% off', '🧠', 'Dedicated mental health center offering therapy, counselling, and psychiatric support tailored to trauma-affected refugees.', 4),
+                ('Nasser Medical Institute',   'Oncology & Chronic Disease', '45% off', '💊', 'Specialist institute for cancer treatment and long-term chronic disease management with subsidised medication programs.', 5),
+                ('Alexandria Medical City',    'Dental & Ophthalmology',     '30% off', '👁️', 'Multi-specialty facility covering dental care, eye exams, corrective lenses, and minor ophthalmic surgeries.', 6)
+            `);
+        }
+        const [rows] = await db.query('SELECT * FROM `hospital` WHERE `is_active` = 1 ORDER BY `sort_order` ASC');
+        res.json({ Status: 'OK', count: rows.length, data: rows });
+    } catch (e) {
+        res.status(500).json({ Status: 'Error', message: e.message });
+    }
+});
 
 // ✅ ALL CORRECT IMPORTS
 const userRouter = require('./Backend/api/user/user.routes');
@@ -44,6 +101,14 @@ const donorRouter = require('./Backend/api/donor/donor.routes');
 const storyRouter = require('./Backend/api/story/story.routes');
 const translatorRouter = require('./Backend/api/translator/translator.routes');
 const languageMysqlRouter = require('./Backend/api/language/language_mysql.routes');
+const hospitalRouter = require('./Backend/api/hospital/hospital.routes');
+const languageCourseRouter = require('./Backend/api/language_course/language_course.routes');
+const coursePhoneRouter    = require('./Backend/api/language_course/course_phone.routes');
+const requiredDocumentRouter = require('./Backend/api/required_document/required_document.routes');
+const educationRouter = require('./Backend/api/education_institution/education_institution.routes');
+const slotRouter      = require('./Backend/api/slot/slot.routes');
+const serviceRouter   = require('./Backend/api/service/service.routes');
+const languageListRouter = require('./Backend/api/language/language_list.routes');
 
 
 app.use('/api/user', userRouter);
@@ -66,6 +131,14 @@ app.use('/api/donor', donorRouter);
 app.use('/api/story', storyRouter);
 app.use('/api/translator', translatorRouter);
 app.use('/api/language', languageMysqlRouter);
+app.use('/api/hospital', hospitalRouter);
+app.use('/api/language-course', languageCourseRouter);
+app.use('/api/course-phone', coursePhoneRouter);
+app.use('/api/required-document', requiredDocumentRouter);
+app.use('/api/education', educationRouter);
+app.use('/api/slot', slotRouter);
+app.use('/api/service', serviceRouter);
+app.use('/api/language-list', languageListRouter);
 
 // Set - Content("Backend/api/user/user.routes.js"); $template
 // Set - Content("Backend/api/userprofile/userprofile.routes.js"); $template

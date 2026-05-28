@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { getRequestsByEmployee, updateTranslatorRequest } from "../api";
+import { getRequestsByEmployee, updateTranslatorRequest, createNotification } from "../api";
 
 const STATUS_STYLE = {
   Pending: { bg: "#fef9c3", color: "#854d0e" },
@@ -115,8 +115,21 @@ export default function EmployeeDashboard({ employeeUser, onEmployeeLogout }) {
     setUpdating(id);
     try {
       const res = await updateTranslatorRequest(id, { status: "Confirmed" });
+      console.log("[accept] res:", JSON.stringify(res));
       setRequests(prev => prev.map(r => r.request_id === id ? res.data : r));
+      const userId = res.data?.user_id;
+      console.log("[accept] user_id to notify:", userId);
+      if (userId) {
+        const n = await createNotification({
+          user_id: userId,
+          message: "🌐 Your language specialist request has been accepted. A specialist will assist you at your appointment.",
+        });
+        console.log("[accept] notification created:", JSON.stringify(n));
+      } else {
+        console.log("[accept] skipped notification — no user_id");
+      }
     } catch (ex) {
+      console.error("[accept] error:", ex);
       alert("Failed to accept: " + ex.message);
     } finally {
       setUpdating(null);
@@ -128,6 +141,12 @@ export default function EmployeeDashboard({ employeeUser, onEmployeeLogout }) {
     try {
       const res = await updateTranslatorRequest(id, { status: "Cancelled" });
       setRequests(prev => prev.map(r => r.request_id === id ? res.data : r));
+      if (res.data?.user_id) {
+        await createNotification({
+          user_id: res.data.user_id,
+          message: "❌ Your language specialist request has been cancelled.",
+        }).catch(() => {});
+      }
     } catch (ex) {
       alert("Failed to reject: " + ex.message);
     } finally {

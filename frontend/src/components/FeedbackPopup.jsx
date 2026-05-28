@@ -5,12 +5,12 @@ import "./FeedbackPopup.css";
 const LABELS = ["", "Poor", "Fair", "Good", "Very Good", "Excellent"];
 
 export default function FeedbackPopup({ user, onClose }) {
-  const [rating, setRating]     = useState(0);
-  const [hovered, setHovered]   = useState(0);
+  const [rating, setRating] = useState(0);
+  const [hovered, setHovered] = useState(0);
   const [comments, setComments] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError]       = useState("");
-  const [success, setSuccess]   = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -81,7 +81,7 @@ export default function FeedbackPopup({ user, onClose }) {
                 <textarea
                   value={comments}
                   onChange={e => setComments(e.target.value)}
-                  placeholder="Tell us what you think — what helped you, what could be better…"
+                  placeholder="Your Feedback matters it can change everyone's life"
                   rows={4}
                   className="fb-textarea"
                 />

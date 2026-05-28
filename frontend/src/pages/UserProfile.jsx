@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { getUserProfile, updateUserProfile } from "../api";
 import "./UserProfile.css";
 
-export default function UserProfile({ user, navigate, onProfileUpdate }) {
+export default function UserProfile({ user, navigate, t, onProfileUpdate }) {
   const [profile, setProfile] = useState(user?.profile || null);
   const [loading, setLoading] = useState(!user?.profile);
   const [saving, setSaving] = useState(false);
@@ -67,10 +67,10 @@ export default function UserProfile({ user, navigate, onProfileUpdate }) {
       setProfile(updated);
       setProfilePicture(null);
       setPreviewPic(updated.profile_picture || null);
-      setSuccess("Profile updated successfully!");
+      setSuccess(t?.profileUpdateSuccess || "Profile updated successfully!");
       if (onProfileUpdate) onProfileUpdate(updated);
     } catch (err) {
-      setError(err.message || "Failed to save profile.");
+      setError(err.message || t?.profileUpdateError || "Failed to save profile.");
     } finally {
       setSaving(false);
     }
@@ -83,7 +83,7 @@ export default function UserProfile({ user, navigate, onProfileUpdate }) {
   if (loading) {
     return (
       <div className="up-container">
-        <div className="up-loading">Loading profile…</div>
+        <div className="up-loading">{t?.loadingProfile || "Loading profile…"}</div>
       </div>
     );
   }
@@ -91,9 +91,9 @@ export default function UserProfile({ user, navigate, onProfileUpdate }) {
   return (
     <div className="up-container">
       <div className="up-card">
-        <button className="up-back" onClick={() => navigate("home")}>← Back</button>
+        <button className="up-back" onClick={() => navigate("home")}>{t?.back || "← Back"}</button>
 
-        <h2 className="up-title">My Profile</h2>
+        <h2 className="up-title">{t?.myProfile || "My Profile"}</h2>
 
         {/* Avatar */}
         <div className="up-avatar-wrap">
@@ -102,7 +102,7 @@ export default function UserProfile({ user, navigate, onProfileUpdate }) {
               ? <img src={previewPic} alt={displayName} />
               : <div className="up-avatar-initials">{displayName[0]?.toUpperCase() || "?"}</div>
             }
-            <div className="up-avatar-overlay"><span>Change Photo</span></div>
+            <div className="up-avatar-overlay"><span>{t?.changePhoto || "Change Photo"}</span></div>
           </div>
           <input ref={fileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handlePicChange} />
           <div className="up-display-name">{displayName}</div>
@@ -112,7 +112,7 @@ export default function UserProfile({ user, navigate, onProfileUpdate }) {
 
           {/* Email — read only */}
           <div className="up-field">
-            <label>Email</label>
+            <label>{t?.emailAddr || "Email"}</label>
             <div className="up-value-row">
               <span className="up-value-text">{user?.email || "—"}</span>
               <span className="up-lock-badge"></span>
@@ -121,7 +121,7 @@ export default function UserProfile({ user, navigate, onProfileUpdate }) {
 
           {/* Nationality — view only */}
           <div className="up-field">
-            <label>Nationality</label>
+            <label>{t?.nationality || "Nationality"}</label>
             <div className="up-value-row">
               <span className="up-value-text">{profile?.nationality || "—"}</span>
             </div>
@@ -129,7 +129,7 @@ export default function UserProfile({ user, navigate, onProfileUpdate }) {
 
           {/* Phone — editable */}
           <div className="up-field">
-            <label>Phone Number</label>
+            <label>{t?.phoneNumber || "Phone Number"}</label>
             <input
               type="tel"
               value={phoneNumber}
@@ -141,7 +141,7 @@ export default function UserProfile({ user, navigate, onProfileUpdate }) {
 
           {/* Location — editable */}
           <div className="up-field">
-            <label>Location</label>
+            <label>{t?.location || "Location"}</label>
             <input
               type="text"
               value={userLocation}
@@ -155,7 +155,7 @@ export default function UserProfile({ user, navigate, onProfileUpdate }) {
           {success && <div className="up-success">{success}</div>}
 
           <button type="submit" className="up-save-btn" disabled={saving || !profile?.ProfileID}>
-            {saving ? "Saving…" : "Save Changes"}
+            {saving ? (t?.saving || "Saving…") : (t?.saveChanges || "Save Changes")}
           </button>
         </form>
       </div>

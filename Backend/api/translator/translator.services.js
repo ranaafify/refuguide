@@ -13,6 +13,8 @@ function mapRequest(r) {
         appointment_location: r.appointment_location,
         notes: r.notes,
         status: r.status,
+        payment_method: r.payment_method,
+        card_type: r.card_type,
         created_at: r.created_at,
     };
 }
@@ -63,8 +65,8 @@ const getRequestsByEmployee = async (employeeId) => {
 
 const createRequest = async (data) => {
     const [result] = await db.query(
-        'INSERT INTO `translator_request` (`user_id`, `employee_user_id`, `full_name`, `phone_number`, `language_needed`, `appointment_date`, `appointment_location`, `notes`, `status`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        [data.user_id || null, data.employee_user_id || null, data.full_name, data.phone_number || null, data.language_needed, data.appointment_date, data.appointment_location, data.notes || null, 'Pending']
+        'INSERT INTO `translator_request` (`user_id`, `employee_user_id`, `full_name`, `phone_number`, `language_needed`, `appointment_date`, `appointment_location`, `notes`, `status`, `payment_method`, `card_type`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [data.user_id || null, data.employee_user_id || null, data.full_name, data.phone_number || null, data.language_needed, data.appointment_date, data.appointment_location, data.notes || null, 'Pending', data.payment_method || null, data.card_type || null]
     );
     return getRequestById(result.insertId);
 };

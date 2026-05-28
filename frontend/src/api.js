@@ -114,10 +114,10 @@ export async function getEmployees() {
     return apiFetch('/translator/employees');
 }
 
-export async function requestTranslator({ user_id, employee_user_id, full_name, phone_number, language_needed, appointment_date, appointment_location, notes }) {
+export async function requestTranslator({ user_id, employee_user_id, full_name, phone_number, language_needed, appointment_date, appointment_location, notes, payment_method, card_type }) {
     return apiFetch('/translator', {
         method: 'POST',
-        body: JSON.stringify({ user_id, employee_user_id, full_name, phone_number, language_needed, appointment_date, appointment_location, notes })
+        body: JSON.stringify({ user_id, employee_user_id, full_name, phone_number, language_needed, appointment_date, appointment_location, notes, payment_method, card_type })
     });
 }
 
@@ -150,6 +150,26 @@ export async function updateUserProfile(profileId, data) {
     });
 }
 
+export async function getHospitals() {
+    return apiFetch('/hospital');
+}
+
+export async function getLanguageCourses() {
+    return apiFetch('/language-course');
+}
+
+export async function getRequiredDocuments() {
+    return apiFetch('/required-document');
+}
+
+export async function getEducationInstitutions(type) {
+    return apiFetch(`/education${type ? `?type=${type}` : ''}`);
+}
+
+export async function createNotification({ user_id, message }) {
+    return apiFetch('/notification', { method: 'POST', body: JSON.stringify({ user_id, message }) });
+}
+
 export async function getNotifications(profileId) {
     return apiFetch(`/notification/user?id=${profileId}`);
 }
@@ -164,6 +184,30 @@ export async function markNotificationRead(notificationId) {
 
 export async function markAllNotificationsRead(profileId) {
     return apiFetch(`/notification/readall?id=${profileId}`, { method: 'PUT' });
+}
+
+export async function getAgencies() {
+    return apiFetch('/agency');
+}
+
+export async function getAvailableSlots(date) {
+    return apiFetch(`/slot?date=${date}`);
+}
+
+export async function getAdminSlots(date) {
+    return apiFetch(`/slot/all?date=${date}`);
+}
+
+export async function createSlot({ slot_date, slot_time, location }) {
+    return apiFetch('/slot', { method: 'POST', body: JSON.stringify({ slot_date, slot_time, location }) });
+}
+
+export async function bookSlot(slotId, bookingId) {
+    return apiFetch(`/slot/book/${slotId}`, { method: 'PUT', body: JSON.stringify({ booking_id: bookingId }) });
+}
+
+export async function deleteSlot(slotId) {
+    return apiFetch(`/slot?id=${slotId}`, { method: 'DELETE' });
 }
 
 export async function sendContactMessage({ name, email, phone, service, message }) {

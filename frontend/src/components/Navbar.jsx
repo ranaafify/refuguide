@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { getNotifications, markNotificationRead, markAllNotificationsRead } from "../api";
 import "./Navbar.css";
 
-const LANG_LABELS = { en: "English", ar: "Arabic", es: "Español" };
+const LANG_LABELS = { en: "English", ar: "العربية", es: "Español", fr: "Français" };
 
 export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, onLogout, lang, onLangChange, t, onOpenFeedback }) {
   const [scrolled, setScrolled] = useState(false);
@@ -33,29 +33,35 @@ export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, on
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const profileId = user?.profile?.id;
+  const profileId = user?.user_id || user?._id;
+
+  const fetchNotifs = useCallback(() => {
+    if (!profileId) return;
+    getNotifications(profileId)
+      .then(res => {
+        console.log('[notif] profileId:', profileId, 'count:', res.data?.length, res.data);
+        setNotifications(res.data || []);
+      })
+      .catch(err => console.log('[notif] fetch error:', err));
+  }, [profileId]);
 
   useEffect(() => {
     if (!profileId) return;
-    const fetchNotifs = () =>
-      getNotifications(profileId)
-        .then(res => setNotifications(res.data || []))
-        .catch(() => {});
     fetchNotifs();
-    const interval = setInterval(fetchNotifs, 30000);
+    const interval = setInterval(fetchNotifs, 15000);
     return () => clearInterval(interval);
-  }, [profileId]);
+  }, [fetchNotifs, profileId]);
 
-  const unreadCount = notifications.filter(n => n.Status === "Unread").length;
+  const unreadCount = notifications.filter(n => !n.is_read).length;
 
   const handleMarkRead = async (id) => {
     await markNotificationRead(id).catch(() => {});
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, Status: "Read" } : n));
+    setNotifications(prev => prev.map(n => n.notification_id === id ? { ...n, is_read: 1 } : n));
   };
 
   const handleMarkAllRead = async () => {
     await markAllNotificationsRead(profileId).catch(() => {});
-    setNotifications(prev => prev.map(n => ({ ...n, Status: "Read" })));
+    setNotifications(prev => prev.map(n => ({ ...n, is_read: 1 })));
   };
 
   const links = [
@@ -96,7 +102,7 @@ export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, on
         <div className="nav-actions">
           {user && (
             <div className="notif-wrapper" ref={notifRef}>
-              <button className="notif-btn" onClick={() => { setNotifOpen(o => !o); setDropdownOpen(false); }}>
+              <button className="notif-btn" onClick={() => { setNotifOpen(o => !o); setDropdownOpen(false); fetchNotifs(); }}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                   <path d="M13.73 21a2 2 0 0 1-3.46 0" />
@@ -107,22 +113,22 @@ export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, on
               {notifOpen && (
                 <div className="notif-dropdown">
                   <div className="notif-header">
-                    <span>Notifications</span>
+                    <span>{t.notifications || "Notifications"}</span>
                     {unreadCount > 0 && (
-                      <button className="notif-mark-all" onClick={handleMarkAllRead}>Mark all as read</button>
+                      <button className="notif-mark-all" onClick={handleMarkAllRead}>{t.markAllRead || "Mark all as read"}</button>
                     )}
                   </div>
                   <div className="notif-list">
                     {notifications.length === 0 ? (
-                      <div className="notif-empty">No notifications yet</div>
+                      <div className="notif-empty">{t.noNotifications || "No notifications yet"}</div>
                     ) : (
                       notifications.map(n => (
-                        <div key={n.id} className={`notif-item ${n.Status === "Unread" ? "unread" : ""}`}>
+                        <div key={n.notification_id} className={`notif-item ${!n.is_read ? "unread" : ""}`}>
                           <div className="notif-msg">{n.message}</div>
                           <div className="notif-meta">
-                            <span className="notif-time">{n.createdAt ? new Date(n.createdAt).toLocaleDateString() : ""}</span>
-                            {n.Status === "Unread" && (
-                              <button className="notif-read-btn" onClick={() => handleMarkRead(n.id)}>Mark read</button>
+                            <span className="notif-time">{n.created_at ? new Date(n.created_at).toLocaleDateString() : ""}</span>
+                            {!n.is_read && (
+                              <button className="notif-read-btn" onClick={() => handleMarkRead(n.notification_id)}>{t.markRead || "Mark read"}</button>
                             )}
                           </div>
                         </div>
@@ -180,7 +186,7 @@ export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, on
                   <button className="profile-menu-item" onClick={() => goTo("profile")}>
                     <span className="pm-icon">
                       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-                    </span>My Profile
+                    </span>{t.myProfile || "My Profile"}
                   </button>
 
 
@@ -189,7 +195,7 @@ export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, on
 
                   {/* Feedback */}
                   <button className="profile-menu-item" onClick={() => { setDropdownOpen(false); onOpenFeedback(); }}>
-                    <span className="pm-icon">💬</span>Give Feedback
+                    <span className="pm-icon">💬</span>{t.giveFeedback || "Give Feedback"}
                   </button>
 
                   {/* Documents */}
@@ -213,8 +219,8 @@ export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, on
             </div>
           ) : (
             <>
-              <button className="btn-nav-outline login" onClick={() => navigate("login")}>Log In</button>
-              <button className="btn-nav-fill sign" onClick={() => navigate("register")}>Sign Up</button>
+              <button className="btn-nav-outline login" onClick={() => navigate("login")}>{t.logIn || "Log In"}</button>
+              <button className="btn-nav-fill sign" onClick={() => navigate("register")}>{t.signUp || "Sign Up"}</button>
             </>
           )}
         </div>
@@ -239,8 +245,8 @@ export default function Navbar({ page, navigate, menuOpen, setMenuOpen, user, on
               </>
             ) : (
               <>
-                <button className="btn-nav-outline" onClick={() => navigate("login")}>Log In</button>
-                <button className="btn-nav-fill" onClick={() => navigate("register")}>Sign Up</button>
+                <button className="btn-nav-outline" onClick={() => navigate("login")}>{t.logIn || "Log In"}</button>
+                <button className="btn-nav-fill" onClick={() => navigate("register")}>{t.signUp || "Sign Up"}</button>
               </>
             )}
           </div>
