@@ -99,7 +99,11 @@ router.post('/login', async (req, res) => {
         }
 
         const userprofileServices = require('../userprofile/userprofile.services');
-        const profile = await userprofileServices.getProfileByUserId(user._id);
+        let profile = await userprofileServices.getProfileByUserId(user._id);
+        if (!profile) {
+            const namePart = (user.email || '').split('@')[0];
+            profile = await userprofileServices.createProfile({ first_name: namePart, user_id: user._id });
+        }
 
         const { password: _p, ...safeUser } = user.toObject();
         res.status(200).json({
